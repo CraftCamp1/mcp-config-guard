@@ -371,16 +371,25 @@ describe('CLI end-to-end execution (node dist/cli.js)', () => {
         assert.ok(serversOut.includes(s.pricing), `Missing pricing for ${s.slug}`);
       }
 
-      // Verify GitHub Pages docs stay aligned with all 5 live Wave-1 $0-start endpoints
+      // Verify GitHub Pages docs stay aligned with all 10 live Wave-1 & Wave-2 $0-start endpoints + Docs & Tools links
       const repoRoot = path.resolve(__dirname, '..', '..');
       const pagesHtml = fs.readFileSync(path.join(repoRoot, 'docs', 'index.html'), 'utf8');
       const llmsTxt = fs.readFileSync(path.join(repoRoot, 'docs', 'llms.txt'), 'utf8');
+      const readmeMd = fs.readFileSync(path.join(repoRoot, 'README.md'), 'utf8');
       assert.match(pagesHtml, /\$0 Actor start fee/i);
       assert.match(pagesHtml, /data-client="claude-code"/);
       assert.match(pagesHtml, /data-auth="oauth"/);
-      for (const s of VERIFIED_APIFY_SERVERS.filter((x) => x.slug !== 'apify-mcp-all')) {
+      for (const s of [
+        ...VERIFIED_APIFY_SERVERS.filter((x) => x.slug !== 'apify-mcp-all'),
+        ...STAGED_WAVE2_APIFY_SERVERS,
+      ]) {
         assert.ok(pagesHtml.includes(s.slug), `docs/index.html missing ${s.slug}`);
+        assert.ok(
+          pagesHtml.includes(`https://craftcamp1.github.io/apify-mcp-servers/servers/${s.slug}.html`),
+          `docs/index.html missing Docs & Tools link for ${s.slug}`
+        );
         assert.ok(llmsTxt.includes(s.oauthUrl), `docs/llms.txt missing ${s.oauthUrl}`);
+        assert.ok(readmeMd.includes(s.oauthUrl), `README.md missing ${s.oauthUrl}`);
       }
 
       // Test GitHub Action entrypoint (src/action.ts) writing GITHUB_OUTPUT, GITHUB_STEP_SUMMARY, and SARIF

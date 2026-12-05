@@ -85,12 +85,12 @@ npx -y github:CraftCamp1/mcp-config-guard . --fail-on warning
 npx -y github:CraftCamp1/mcp-config-guard . --fix
 
 # Scaffold or print a clean, 0-warning $0-start MCP config for Cursor, VS Code, Claude, or Windsurf
-npx -y github:CraftCamp1/mcp-config-guard init --target cursor --servers all-5
-npx -y github:CraftCamp1/mcp-config-guard generate --target vscode --servers all-5 --stdout
-npx -y github:CraftCamp1/mcp-config-guard generate --target claude-code --servers all
+npx -y github:CraftCamp1/mcp-config-guard init --target cursor --servers all-10
+npx -y github:CraftCamp1/mcp-config-guard generate --target vscode --servers all-10 --stdout
+npx -y github:CraftCamp1/mcp-config-guard generate --target claude-code --servers apify-mcp-all-10
 npx -y github:CraftCamp1/mcp-config-guard init --target windsurf --servers ats-career-jobs-mcp,seo-llms-auditor
 
-# List all 16 rules or live verified $0-start Apify MCP servers (--include-staged previews Wave-2)
+# List all 16 rules or all 10 live verified $0-start Apify MCP servers
 npx -y github:CraftCamp1/mcp-config-guard rules
 npx -y github:CraftCamp1/mcp-config-guard servers
 ```
@@ -145,7 +145,7 @@ Inline suppression is supported via `mcp-guard-ignore MCP015` in `AGENTS.md`, `.
 
 Need production web-intelligence MCP servers that pass all 16 MCP Config Guard rules out of the box (Streamable HTTP + native OAuth 2.1, **$0 Actor start fee**, pay per result only, $5/mo free Apify credit, zero local binaries, zero hardcoded secrets)?
 
-Run `npx -y github:CraftCamp1/mcp-config-guard init --target cursor --servers all-5` or browse **[craftcamp1.github.io/apify-mcp-servers](https://craftcamp1.github.io/apify-mcp-servers/)** ([GitHub](https://github.com/CraftCamp1/apify-mcp-servers)):
+Run `npx -y github:CraftCamp1/mcp-config-guard init --target cursor --servers all-10` or browse **[craftcamp1.github.io/apify-mcp-servers](https://craftcamp1.github.io/apify-mcp-servers/)** ([GitHub](https://github.com/CraftCamp1/apify-mcp-servers)):
 
 | Server | Pricing ($0 Start) | Tools | Hosted MCP Endpoint (OAuth 2.1) |
 | :--- | :--- | :--- | :--- |
@@ -173,7 +173,7 @@ claude mcp add --transport http craftcamp-apify-mcp \
 npx -y github:CraftCamp1/mcp-config-guard generate --target cursor --servers all-10 --stdout
 ```
 
-**Cursor (`.cursor/mcp.json`) / Claude Desktop (`claude_desktop_config.json`) — native OAuth 2.1 (no API key needed):**
+**Cursor (`.cursor/mcp.json`) / Claude Desktop (`claude_desktop_config.json`) — all 10 live servers via native OAuth 2.1 (no API key needed):**
 ```json
 {
   "mcpServers": {
@@ -181,12 +181,17 @@ npx -y github:CraftCamp1/mcp-config-guard generate --target cursor --servers all
     "domain-contact-tech-enricher": { "type": "http", "url": "https://mcp.apify.com/?tools=salmon_chaparral/domain-contact-tech-enricher", "timeout": 30000 },
     "shopify-store-intel": { "type": "http", "url": "https://mcp.apify.com/?tools=salmon_chaparral/shopify-store-intel", "timeout": 30000 },
     "seo-llms-auditor": { "type": "http", "url": "https://mcp.apify.com/?tools=salmon_chaparral/seo-llms-auditor", "timeout": 30000 },
-    "mobile-app-store-intel": { "type": "http", "url": "https://mcp.apify.com/?tools=salmon_chaparral/mobile-app-store-intel", "timeout": 30000 }
+    "mobile-app-store-intel": { "type": "http", "url": "https://mcp.apify.com/?tools=salmon_chaparral/mobile-app-store-intel", "timeout": 30000 },
+    "news-rss-article-mcp": { "type": "http", "url": "https://mcp.apify.com/?tools=salmon_chaparral/news-rss-article-mcp", "timeout": 30000 },
+    "prediction-markets-mcp": { "type": "http", "url": "https://mcp.apify.com/?tools=salmon_chaparral/prediction-markets-mcp", "timeout": 30000 },
+    "sec-edgar-filings-mcp": { "type": "http", "url": "https://mcp.apify.com/?tools=salmon_chaparral/sec-edgar-filings-mcp", "timeout": 30000 },
+    "substack-podcast-intel": { "type": "http", "url": "https://mcp.apify.com/?tools=salmon_chaparral/substack-podcast-intel", "timeout": 30000 },
+    "extension-plugin-intel": { "type": "http", "url": "https://mcp.apify.com/?tools=salmon_chaparral/extension-plugin-intel", "timeout": 30000 }
   }
 }
 ```
 
-**VS Code (`.vscode/mcp.json`):** use `"servers"` as the top-level key, or run `npx -y github:CraftCamp1/mcp-config-guard init --target vscode --servers all-5`.
+**VS Code (`.vscode/mcp.json`):** use `"servers"` as the top-level key, or run `npx -y github:CraftCamp1/mcp-config-guard init --target vscode --servers all-10`.
 
 ---
 
