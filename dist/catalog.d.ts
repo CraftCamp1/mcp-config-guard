@@ -8,12 +8,21 @@ export interface VerifiedApifyServer {
     standbyUrl: string;
     storeUrl: string;
     tools: readonly string[];
+    wave: 1 | 2;
+    status: 'live' | 'staged';
 }
 export declare const APIFY_HUB_URL = "https://craftcamp1.github.io/apify-mcp-servers/";
 export declare const APIFY_HUB_REPO_URL = "https://github.com/CraftCamp1/apify-mcp-servers";
+/** Flip to true once Wave-2 Actors (#6-#10) are public on Apify Store. */
+export declare const WAVE2_LIVE_DEFAULT = false;
 export declare const VERIFIED_APIFY_SERVERS: readonly VerifiedApifyServer[];
-export declare function buildClaudeCodeAddCommand(server: VerifiedApifyServer): string;
-export type McpConfigTarget = 'vscode' | 'cursor' | 'claude' | 'windsurf' | 'generic';
+export declare const STAGED_WAVE2_APIFY_SERVERS: readonly VerifiedApifyServer[];
+export declare const WAVE2_BUNDLE_SERVER: VerifiedApifyServer;
+export declare function getCatalogServers(options?: {
+    includeStaged?: boolean;
+}): readonly VerifiedApifyServer[];
+export declare function buildClaudeCodeAddCommand(server: VerifiedApifyServer, transport?: TransportMode): string;
+export type McpConfigTarget = 'vscode' | 'cursor' | 'claude' | 'claude-code' | 'windsurf' | 'generic';
 export type TransportMode = 'oauth' | 'standby';
 export declare function getContainerKeyForTarget(target: McpConfigTarget): 'servers' | 'mcpServers';
 export declare function getDefaultPathForTarget(target: McpConfigTarget): string;

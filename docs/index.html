@@ -165,6 +165,16 @@
           <label class="server-check"><input type="checkbox" value="seo-llms-auditor" checked /> llms.txt &amp; AI Crawler SEO/GEO Checker</label>
           <label class="server-check"><input type="checkbox" value="mobile-app-store-intel" checked /> App Store &amp; Google Play Scraper</label>
         </div>
+        <div class="copy-row" style="margin-bottom: 10px;">
+          <label class="server-check" style="display:inline-flex;"><input type="checkbox" id="wave2-toggle" /> Preview Wave-2 Staged Catalog (5 upcoming $0-start servers)</label>
+        </div>
+        <div class="server-checks" id="wave2-checks" hidden>
+          <label class="server-check"><input type="checkbox" value="news-rss-article-mcp" data-wave="2" /> Google News, RSS &amp; Markdown Scraper (Staged)</label>
+          <label class="server-check"><input type="checkbox" value="prediction-markets-mcp" data-wave="2" /> Polymarket &amp; Kalshi Odds &amp; Orderbooks (Staged)</label>
+          <label class="server-check"><input type="checkbox" value="sec-edgar-filings-mcp" data-wave="2" /> SEC EDGAR 10-K/XBRL/Form 4 Scraper (Staged)</label>
+          <label class="server-check"><input type="checkbox" value="substack-podcast-intel" data-wave="2" /> Substack &amp; Apple Podcasts Scraper (Staged)</label>
+          <label class="server-check"><input type="checkbox" value="extension-plugin-intel" data-wave="2" /> Chrome/VS Code/WP Extension Scraper (Staged)</label>
+        </div>
         <div class="copy-row">
           <span id="cli-label">CLI command: <code id="cli-cmd"></code></span>
           <div class="pill-group">
@@ -326,23 +336,35 @@ jobs:
       const clientPills = document.querySelectorAll(".pill[data-client]");
       const authPills = document.querySelectorAll(".pill[data-auth]");
       const checks = document.querySelectorAll("#server-checks input[type=checkbox]");
+      const wave2Toggle = document.getElementById("wave2-toggle");
+      const wave2Wrap = document.getElementById("wave2-checks");
+      const wave2Checks = document.querySelectorAll("#wave2-checks input[type=checkbox]");
       const out = document.getElementById("config-output");
       const cmd = document.getElementById("cli-cmd");
       const copyBtn = document.getElementById("copy-json-btn");
       const copyCliBtn = document.getElementById("copy-cli-btn");
 
       function render() {
-        const selected = Array.from(checks).filter((c) => c.checked).map((c) => c.value);
+        const showW2 = Boolean(wave2Toggle && wave2Toggle.checked);
+        if (wave2Wrap) wave2Wrap.hidden = !showW2;
+        const w1 = Array.from(checks).filter((c) => c.checked).map((c) => c.value);
+        const w2 = showW2 ? Array.from(wave2Checks).filter((c) => c.checked).map((c) => c.value) : [];
+        const selected = w1.concat(w2);
         const slugs = selected.length ? selected : ["ats-career-jobs-mcp"];
         const tools = slugs.map((s) => "salmon_chaparral/" + s).join(",");
         const url = "https://mcp.apify.com/?tools=" + tools;
         const name = slugs.length === 1 ? slugs[0] : "craftcamp-apify-mcp";
-        const serverArg = slugs.length === 5 ? "all-5" : slugs.join(",");
-        const cliTarget = client === "claude-code" ? "claude" : client;
+        const serverArg =
+          w2.length === 5 && w1.length === 5
+            ? "all-10"
+            : w2.length === 0 && w1.length === 5
+              ? "all-5"
+              : slugs.join(",");
+        const stagedFlag = w2.length > 0 ? " --include-staged" : "";
         cmd.textContent =
           client === "claude-code"
             ? 'claude mcp add --transport http ' + name + ' "' + url + '"'
-            : "npx -y github:CraftCamp1/mcp-config-guard init --target " + cliTarget + " --servers " + serverArg;
+            : "npx -y github:CraftCamp1/mcp-config-guard generate --target " + client + " --servers " + serverArg + stagedFlag;
 
         if (client === "claude-code") {
           const authFlag = authMode === "bearer" ? ' --header "Authorization: Bearer $APIFY_TOKEN"' : "";
@@ -381,6 +403,8 @@ jobs:
         });
       });
       checks.forEach((c) => c.addEventListener("change", render));
+      wave2Checks.forEach((c) => c.addEventListener("change", render));
+      if (wave2Toggle) wave2Toggle.addEventListener("change", render);
       copyBtn.addEventListener("click", () => {
         if (navigator.clipboard) {
           navigator.clipboard.writeText(out.textContent);

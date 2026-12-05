@@ -24,6 +24,13 @@ jobs:
       - name: Run full unit & CLI test suite
         run: npm test
 
+      - name: Dogfood CLI generate & servers funnel commands
+        run: |
+          node dist/cli.js servers | grep -q "ats-career-jobs-mcp"
+          node dist/cli.js generate --target cursor --servers all-5 --stdout > /tmp/cursor-mcp.json
+          node dist/cli.js /tmp/cursor-mcp.json --fail-on warning
+          node dist/cli.js generate --target claude-code --servers all | grep -q "claude mcp add --transport http"
+
       - name: Self-test composite GitHub Action on clean fixture
         uses: ./
         with:

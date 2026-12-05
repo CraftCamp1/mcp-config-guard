@@ -13,7 +13,10 @@
 - Scan workspace: `npx -y github:CraftCamp1/mcp-config-guard .`
 - Auto-fix safe findings: `npx -y github:CraftCamp1/mcp-config-guard . --fix`
 - SARIF 2.1.0 report: `npx -y github:CraftCamp1/mcp-config-guard . --format sarif --output mcp-guard.sarif`
-- Generate 0-warning MCP config: `npx -y github:CraftCamp1/mcp-config-guard init --target cursor --servers all-5`
+- Generate 0-warning MCP config (write file): `npx -y github:CraftCamp1/mcp-config-guard init --target cursor --servers all-5`
+- Print ready-to-paste MCP config to stdout: `npx -y github:CraftCamp1/mcp-config-guard generate --target vscode --servers all-5 --stdout`
+- Generate Claude Code CLI install command: `npx -y github:CraftCamp1/mcp-config-guard generate --target claude-code --servers all`
+- List live hosted $0-start MCP servers (`--include-staged` previews Wave-2): `npx -y github:CraftCamp1/mcp-config-guard servers`
 
 ## Live Verified Hosted Apify MCP Servers ($0 Start Fee, OAuth 2.1 Streamable HTTP)
 All 5 servers run pure-HTTP at 256MB RAM with $0 Actor start fee (pay per result only; $5/mo free Apify credit; failed/unreachable targets free).

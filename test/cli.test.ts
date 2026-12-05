@@ -5,7 +5,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { describe, it } from 'node:test';
 import { runGitHubAction } from '../src/action';
-import { VERIFIED_APIFY_SERVERS } from '../src/catalog';
+import { STAGED_WAVE2_APIFY_SERVERS, VERIFIED_APIFY_SERVERS } from '../src/catalog';
 import { applySafeFixes } from '../src/fixer';
 import { SarifLog } from '../src/formatters';
 import { RULE_CATALOG } from '../src/rules';
@@ -307,6 +307,59 @@ describe('CLI end-to-end execution (node dist/cli.js)', () => {
       const scanRes = runCliProcess(['.', '--fail-on', 'warning'], tmp);
       assert.equal(scanRes.status, 0, scanRes.stdout);
       assert.match(scanRes.stdout, /PASS: Scanned 2 file\(s\), 0 error\(s\), 0 warning\(s\)/);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('generate alias supports --stdout, claude-code target, and gated Wave-2 staged toggle', () => {
+    const tmp = makeTempDir('mcp-guard-gen-');
+    try {
+      // 1. generate --stdout prints valid 0-warning JSON without writing to disk
+      const genOut = runCliProcess(['generate', '--target', 'windsurf', '--servers', 'all-5', '--stdout'], tmp);
+      assert.equal(genOut.status, 0, genOut.stderr);
+      assert.equal(fs.existsSync(path.join(tmp, 'mcp_config.json')), false);
+      const windsurfCfg = JSON.parse(genOut.stdout) as {
+        mcpServers: Record<string, { serverUrl: string; timeout: number }>;
+      };
+      assert.equal(Object.keys(windsurfCfg.mcpServers).length, 5);
+      assert.equal(
+        windsurfCfg.mcpServers['ats-career-jobs-mcp'].serverUrl,
+        'https://mcp.apify.com/?tools=salmon_chaparral/ats-career-jobs-mcp'
+      );
+
+      // 2. generate --target claude-code outputs ready-to-run claude mcp add command
+      const claudeCode = runCliProcess(['generate', '--target', 'claude-code', '--servers', 'all'], tmp);
+      assert.equal(claudeCode.status, 0, claudeCode.stderr);
+      assert.match(claudeCode.stdout, /^claude mcp add --transport http apify-mcp-all "https:\/\/mcp\.apify\.com\/\?tools=salmon_chaparral\/ats-career-jobs-mcp/);
+
+      // 3. Wave-2 staged servers are gated by default and unlocked via --include-staged
+      const defaultServers = runCliProcess(['servers'], tmp);
+      assert.equal(defaultServers.status, 0);
+      assert.ok(!defaultServers.stdout.includes('news-rss-article-mcp'));
+
+      const blockedW2 = runCliProcess(['generate', '--servers', 'all-10', '--stdout'], tmp);
+      assert.equal(blockedW2.status, 2);
+      assert.match(blockedW2.stderr, /--include-staged/);
+
+      const stagedServers = runCliProcess(['servers', '--include-staged'], tmp);
+      assert.equal(stagedServers.status, 0);
+      for (const s of STAGED_WAVE2_APIFY_SERVERS) {
+        assert.ok(stagedServers.stdout.includes(s.slug), `Missing staged server ${s.slug}`);
+      }
+
+      const gen10 = runCliProcess(['generate', '--target', 'cursor', '--servers', 'all-10', '--include-staged', '--stdout'], tmp);
+      assert.equal(gen10.status, 0, gen10.stderr);
+      const cfg10 = JSON.parse(gen10.stdout) as { mcpServers: Record<string, { url: string; timeout: number }> };
+      assert.equal(Object.keys(cfg10.mcpServers).length, 10);
+
+      // Write generated 10-server config and verify 0 errors & 0 warnings
+      const cursorPath = path.join(tmp, '.cursor', 'mcp.json');
+      fs.mkdirSync(path.dirname(cursorPath), { recursive: true });
+      fs.writeFileSync(cursorPath, gen10.stdout, 'utf8');
+      const audit10 = runCliProcess(['.', '--fail-on', 'warning'], tmp);
+      assert.equal(audit10.status, 0, audit10.stdout);
+      assert.match(audit10.stdout, /PASS: Scanned 1 file\(s\), 0 error\(s\), 0 warning\(s\)/);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }

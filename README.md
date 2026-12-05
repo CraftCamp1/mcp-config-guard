@@ -84,12 +84,13 @@ npx -y github:CraftCamp1/mcp-config-guard . --fail-on warning
 # Auto-fix safe issues (hardcoded secrets -> ${env:VAR}, unpinned npx, missing timeouts, etc.)
 npx -y github:CraftCamp1/mcp-config-guard . --fix
 
-# Scaffold a clean, 0-warning MCP config wired to live hosted Apify MCP servers
-npx -y github:CraftCamp1/mcp-config-guard init --target cursor
-npx -y github:CraftCamp1/mcp-config-guard init --target vscode --servers all-5
-npx -y github:CraftCamp1/mcp-config-guard init --target claude --servers ats-career-jobs-mcp,seo-llms-auditor
+# Scaffold or print a clean, 0-warning $0-start MCP config for Cursor, VS Code, Claude, or Windsurf
+npx -y github:CraftCamp1/mcp-config-guard init --target cursor --servers all-5
+npx -y github:CraftCamp1/mcp-config-guard generate --target vscode --servers all-5 --stdout
+npx -y github:CraftCamp1/mcp-config-guard generate --target claude-code --servers all
+npx -y github:CraftCamp1/mcp-config-guard init --target windsurf --servers ats-career-jobs-mcp,seo-llms-auditor
 
-# List all 16 rules or live verified Apify MCP servers
+# List all 16 rules or live verified $0-start Apify MCP servers (--include-staged previews Wave-2)
 npx -y github:CraftCamp1/mcp-config-guard rules
 npx -y github:CraftCamp1/mcp-config-guard servers
 ```
@@ -98,7 +99,7 @@ From a local clone:
 
 ```bash
 node dist/cli.js [path] [--format text|json|sarif] [--fail-on error|warning|none] [--fix]
-node dist/cli.js init [--target cursor|vscode|claude|windsurf|generic] [--servers all|all-5|<slugs>]
+node dist/cli.js generate [--target cursor|vscode|claude|claude-code|windsurf|generic] [--servers all|all-5|<slugs>] [--stdout] [--include-staged]
 ```
 
 ---

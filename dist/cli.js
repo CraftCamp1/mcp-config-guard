@@ -59,8 +59,9 @@ function getHelpText() {
         'USAGE',
         '  mcp-config-guard [paths...] [options]',
         '  mcp-config-guard init [options]',
+        '  mcp-config-guard generate [options]',
         '  mcp-config-guard rules',
-        '  mcp-config-guard servers',
+        '  mcp-config-guard servers [--include-staged]',
         '',
         'SCAN OPTIONS',
         '  --format <text|json|sarif>   Output format (default: text)',
@@ -72,10 +73,12 @@ function getHelpText() {
         '  --timeout-ms <ms>            Default timeout for MCP004 auto-fix (default: 30000)',
         '  -q, --quiet                  Suppress status messages when using -o',
         '',
-        'INIT OPTIONS (scaffold clean 0-warning MCP config with live Apify MCP servers)',
-        '  --target <cursor|vscode|claude|windsurf|generic>  Client config format (default: cursor)',
-        '  --servers <slugs|all|all-5>  Server slugs, "all" (bundle), or "all-5" (default: all)',
+        'INIT / GENERATE OPTIONS (clean 0-warning $0-start Apify MCP configs)',
+        '  --target <cursor|vscode|claude|claude-code|windsurf|generic>  Client format (default: cursor)',
+        '  --servers <slugs|all|all-5|all-10|wave2>  Server preset or slugs (default: all)',
         '  --transport <oauth|standby>  Remote transport mode (default: oauth)',
+        '  --stdout                     Print generated config/commands to stdout without writing',
+        '  --include-staged             Include staged Wave-2 Apify MCP catalog entries',
         '  -o, --output <file>          Custom destination path',
         '  --force                      Overwrite existing file instead of merging',
         '',
@@ -95,19 +98,25 @@ function formatRulesTable() {
     }
     return lines.join('\n') + '\n';
 }
-function formatServersTable() {
+function formatServersTable(includeStaged = false) {
+    const servers = (0, catalog_1.getCatalogServers)({ includeStaged });
     const lines = [
         'Live Verified Hosted Apify MCP Servers ($0 Actor Start Fee · Streamable HTTP OAuth 2.1):',
         `Directory Hub: ${catalog_1.APIFY_HUB_URL}`,
         '',
     ];
-    for (const s of catalog_1.VERIFIED_APIFY_SERVERS) {
-        lines.push(`- ${s.slug} (${s.title})`);
+    for (const s of servers) {
+        const tag = s.status === 'staged' ? ' [STAGED WAVE-2]' : '';
+        lines.push(`- ${s.slug}${tag} (${s.title})`);
         lines.push(`  Pricing:        ${s.pricing}`);
         lines.push(`  OAuth Endpoint: ${s.oauthUrl}`);
         lines.push(`  Claude Code:    ${(0, catalog_1.buildClaudeCodeAddCommand)(s)}`);
         lines.push(`  Store / Docs:   ${s.storeUrl}`);
         lines.push(`  Tools:          ${s.tools.join(', ')}`);
+    }
+    if (!includeStaged) {
+        lines.push('');
+        lines.push('Tip: pass --include-staged to preview 5 upcoming Wave-2 $0-start MCP servers.');
     }
     return lines.join('\n') + '\n';
 }
@@ -137,10 +146,11 @@ function runCli(argv, io = {
             return 0;
         }
         if (first === 'servers') {
-            io.stdout(formatServersTable());
+            const includeStaged = argv.includes('--include-staged') || argv.includes('--wave2');
+            io.stdout(formatServersTable(includeStaged));
             return 0;
         }
-        if (first === 'init') {
+        if (first === 'init' || first === 'generate') {
             return runInitCommand(argv.slice(1), io);
         }
         const scanArgs = first === 'scan' ? argv.slice(1) : argv;
@@ -159,6 +169,8 @@ function runInitCommand(argv, io) {
     let outputPath;
     let timeoutMs = 30000;
     let force = false;
+    let stdoutOnly = false;
+    let includeStaged = false;
     for (let i = 0; i < argv.length; i++) {
         const arg = argv[i];
         if (arg === '--target') {
@@ -185,6 +197,12 @@ function runInitCommand(argv, io) {
         else if (arg === '--force') {
             force = true;
         }
+        else if (arg === '--stdout' || arg === '--dry-run') {
+            stdoutOnly = true;
+        }
+        else if (arg === '--include-staged' || arg === '--wave2') {
+            includeStaged = true;
+        }
         else if (arg.startsWith('-')) {
             throw new Error(`Unknown option for init: ${arg}`);
         }
@@ -203,7 +221,13 @@ function runInitCommand(argv, io) {
         outputPath,
         timeoutMs,
         force,
+        stdoutOnly,
+        includeStaged,
     });
+    if (stdoutOnly || !res.written) {
+        io.stdout(res.content);
+        return 0;
+    }
     io.stdout([
         `Scaffolded clean MCP config: ${res.relativePath}`,
         `  Target:    ${res.target}`,

@@ -7,6 +7,8 @@ export interface InitOptions {
     outputPath?: string;
     timeoutMs?: number;
     force?: boolean;
+    stdoutOnly?: boolean;
+    includeStaged?: boolean;
 }
 export interface InitResult {
     filePath: string;
@@ -16,6 +18,9 @@ export interface InitResult {
     serversAdded: string[];
     content: string;
     findingsCount: number;
+    written: boolean;
 }
-export declare function resolveSelectedServers(requested?: readonly string[]): VerifiedApifyServer[];
+export declare function resolveSelectedServers(requested?: readonly string[], options?: {
+    includeStaged?: boolean;
+}): VerifiedApifyServer[];
 export declare function scaffoldMcpConfig(options?: InitOptions): InitResult;
