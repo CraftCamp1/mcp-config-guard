@@ -50,6 +50,20 @@ jobs:
 
 See [examples/github-code-scanning.yml](examples/github-code-scanning.yml) for the complete workflow.
 
+---
+
+## pre-commit Hook
+
+Add `mcp-config-guard` to `.pre-commit-config.yaml` to audit staged MCP configs and AI agent rules locally before commit (managed `language: node`, zero runtime dependencies):
+
+```yaml
+repos:
+  - repo: https://github.com/CraftCamp1/mcp-config-guard
+    rev: v1.1.1
+    hooks:
+      - id: mcp-config-guard
+```
+
 ### Action Inputs & Outputs
 
 | Input | Default | Description |

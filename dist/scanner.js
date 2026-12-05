@@ -41,7 +41,7 @@ const path = __importStar(require("node:path"));
 const fixer_1 = require("./fixer");
 const parsers_1 = require("./parsers");
 const rules_1 = require("./rules");
-exports.TOOL_VERSION = '1.1.0';
+exports.TOOL_VERSION = '1.1.1';
 exports.DEFAULT_IGNORED_DIRS = new Set([
     '.git',
     'node_modules',

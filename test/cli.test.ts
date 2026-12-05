@@ -360,7 +360,7 @@ describe('CLI end-to-end execution (node dist/cli.js)', () => {
   it('supports rules, servers, --version, --help, and GitHub Action runner outputs', () => {
     const tmp = makeTempDir('mcp-guard-action-');
     try {
-      assert.equal(runCliProcess(['--version'], tmp).stdout.trim(), '1.1.0');
+      assert.equal(runCliProcess(['--version'], tmp).stdout.trim(), '1.1.1');
       assert.match(runCliProcess(['--help'], tmp).stdout, /mcp-config-guard/);
       assert.match(runCliProcess(['rules'], tmp).stdout, /MCP016/);
       const serversOut = runCliProcess(['servers'], tmp).stdout;
@@ -477,7 +477,7 @@ describe('CLI end-to-end execution (node dist/cli.js)', () => {
 
       const sarif = JSON.parse(fs.readFileSync(sarifPath, 'utf8')) as SarifLog;
       assert.equal(sarif.version, '2.1.0');
-      assert.equal(sarif.runs[0].tool.driver.version, '1.1.0');
+      assert.equal(sarif.runs[0].tool.driver.version, '1.1.1');
       assert.equal(sarif.runs[0].results.length, 4);
 
       const summaryMd = fs.readFileSync(ghSummary, 'utf8');
@@ -525,6 +525,85 @@ describe('CLI end-to-end execution (node dist/cli.js)', () => {
       const yamlRes = applySafeFixes('/repo/mcp.yaml', 'mcpServers:\n  a:\n    command: npx\n    args: ["-y", "foo"]\n');
       assert.equal(yamlRes.remainingFindings.length, 0);
       assert.equal(yamlRes.changed, true);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('ships a valid .pre-commit-hooks.yaml manifest and executes cleanly on passed filenames', () => {
+    const repoRoot = path.resolve(__dirname, '..', '..');
+    const hookManifestPath = path.join(repoRoot, '.pre-commit-hooks.yaml');
+    assert.ok(fs.existsSync(hookManifestPath), '.pre-commit-hooks.yaml must exist at repository root');
+    const raw = fs.readFileSync(hookManifestPath, 'utf8');
+    assert.match(raw, /^- id:\s*mcp-config-guard\s*$/m);
+    assert.match(raw, /^\s+name:\s*MCP Config Guard\s*$/m);
+    assert.match(raw, /^\s+entry:\s*mcp-config-guard\s*$/m);
+    assert.match(raw, /^\s+language:\s*node\s*$/m);
+    assert.match(raw, /^\s+pass_filenames:\s*true\s*$/m);
+
+    const filesMatch = raw.match(/^\s+files:\s*(.+)\s*$/m);
+    assert.ok(filesMatch, '.pre-commit-hooks.yaml must declare files pattern');
+    const jsPattern = new RegExp(filesMatch[1].replace(/^\(\?i\)/, ''), 'i');
+
+    for (const shouldMatch of [
+      '.cursor/mcp.json',
+      '.vscode/mcp.json',
+      '.mcp.json',
+      'mcp.json',
+      'sub/custom.mcp.json',
+      'claude_desktop_config.json',
+      'mcp_config.json',
+      'mcp.yaml',
+      '.mcp.yml',
+      'team.mcp.yaml',
+      'AGENTS.md',
+      '.cursorrules',
+      '.cursor/rules/security.mdc',
+    ]) {
+      assert.ok(jsPattern.test(shouldMatch), `Expected pre-commit files regex to match ${shouldMatch}`);
+    }
+    for (const shouldSkip of ['package.json', 'README.md', 'src/index.ts', 'tsconfig.json', '.github/workflows/ci.yml']) {
+      assert.equal(jsPattern.test(shouldSkip), false, `Expected pre-commit files regex to skip ${shouldSkip}`);
+    }
+
+    const tmp = makeTempDir('mcp-guard-precommit-');
+    try {
+      fs.mkdirSync(path.join(tmp, '.cursor'), { recursive: true });
+      const cleanFile = path.join(tmp, '.cursor', 'mcp.json');
+      fs.writeFileSync(
+        cleanFile,
+        JSON.stringify({
+          mcpServers: {
+            apify: {
+              type: 'http',
+              url: 'https://mcp.apify.com/?tools=salmon_chaparral/ats-career-jobs-mcp',
+              timeout: 30000,
+            },
+          },
+        }) + '\n',
+        'utf8'
+      );
+      const cleanRes = runCliProcess(['.cursor/mcp.json'], tmp);
+      assert.equal(cleanRes.status, 0, cleanRes.stderr);
+
+      const badFile = path.join(tmp, 'claude_desktop_config.json');
+      fs.writeFileSync(
+        badFile,
+        JSON.stringify({
+          mcpServers: {
+            gh: {
+              command: 'node',
+              args: ['server.js'],
+              timeout: 30000,
+              env: { GITHUB_TOKEN: FAKE_GH_TOKEN },
+            },
+          },
+        }) + '\n',
+        'utf8'
+      );
+      const badRes = runCliProcess(['.cursor/mcp.json', 'claude_desktop_config.json'], tmp);
+      assert.equal(badRes.status, 1, 'Expected pre-commit invocation to exit 1 when passed an insecure MCP config');
+      assert.match(badRes.stdout, /MCP001/);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }

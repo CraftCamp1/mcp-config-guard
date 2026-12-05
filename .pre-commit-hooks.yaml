@@ -1,0 +1,7 @@
+- id: mcp-config-guard
+  name: MCP Config Guard
+  description: Audit MCP configs (.cursor/mcp.json, .vscode/mcp.json, .mcp.json, claude_desktop_config.json, mcp.yaml) and AI agent rules (AGENTS.md, .cursorrules, .cursor/rules/*.mdc) against 16 security & reliability rules (MCP001-MCP016).
+  entry: mcp-config-guard
+  language: node
+  files: (?i)(^|/)(\.?mcp\.ya?ml|[^/]+\.mcp\.ya?ml|\.?mcp\.json|[^/]+\.mcp\.json|claude_desktop_config\.json|mcp_config\.json|agents\.md|\.cursorrules|\.cursor/rules/.+\.mdc)$
+  pass_filenames: true
