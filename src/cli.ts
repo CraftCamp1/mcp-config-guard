@@ -79,7 +79,7 @@ function formatRulesTable(): string {
   return lines.join('\n') + '\n';
 }
 
-function formatServersTable(includeStaged = false): string {
+function formatServersTable(includeStaged?: boolean): string {
   const servers = getCatalogServers({ includeStaged });
   const lines = [
     'Live Verified Hosted Apify MCP Servers ($0 Actor Start Fee · Streamable HTTP OAuth 2.1):',
@@ -94,10 +94,6 @@ function formatServersTable(includeStaged = false): string {
     lines.push(`  Claude Code:    ${buildClaudeCodeAddCommand(s)}`);
     lines.push(`  Store / Docs:   ${s.storeUrl}`);
     lines.push(`  Tools:          ${s.tools.join(', ')}`);
-  }
-  if (!includeStaged) {
-    lines.push('');
-    lines.push('Tip: pass --include-staged to preview 5 upcoming Wave-2 $0-start MCP servers.');
   }
   return lines.join('\n') + '\n';
 }
@@ -133,7 +129,7 @@ export function runCli(
       return 0;
     }
     if (first === 'servers') {
-      const includeStaged = argv.includes('--include-staged') || argv.includes('--wave2');
+      const includeStaged = argv.includes('--include-staged') || argv.includes('--wave2') ? true : undefined;
       io.stdout(formatServersTable(includeStaged));
       return 0;
     }
@@ -158,7 +154,7 @@ function runInitCommand(argv: readonly string[], io: CliIo): number {
   let timeoutMs = 30000;
   let force = false;
   let stdoutOnly = false;
-  let includeStaged = false;
+  let includeStaged: boolean | undefined;
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];

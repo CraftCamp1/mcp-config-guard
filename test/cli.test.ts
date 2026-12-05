@@ -333,22 +333,14 @@ describe('CLI end-to-end execution (node dist/cli.js)', () => {
       assert.equal(claudeCode.status, 0, claudeCode.stderr);
       assert.match(claudeCode.stdout, /^claude mcp add --transport http apify-mcp-all "https:\/\/mcp\.apify\.com\/\?tools=salmon_chaparral\/ats-career-jobs-mcp/);
 
-      // 3. Wave-2 staged servers are gated by default and unlocked via --include-staged
+      // 3. Wave-2 servers are now live by default alongside Wave-1 (10 live servers)
       const defaultServers = runCliProcess(['servers'], tmp);
       assert.equal(defaultServers.status, 0);
-      assert.ok(!defaultServers.stdout.includes('news-rss-article-mcp'));
-
-      const blockedW2 = runCliProcess(['generate', '--servers', 'all-10', '--stdout'], tmp);
-      assert.equal(blockedW2.status, 2);
-      assert.match(blockedW2.stderr, /--include-staged/);
-
-      const stagedServers = runCliProcess(['servers', '--include-staged'], tmp);
-      assert.equal(stagedServers.status, 0);
       for (const s of STAGED_WAVE2_APIFY_SERVERS) {
-        assert.ok(stagedServers.stdout.includes(s.slug), `Missing staged server ${s.slug}`);
+        assert.ok(defaultServers.stdout.includes(s.slug), `Missing live Wave-2 server ${s.slug}`);
       }
 
-      const gen10 = runCliProcess(['generate', '--target', 'cursor', '--servers', 'all-10', '--include-staged', '--stdout'], tmp);
+      const gen10 = runCliProcess(['generate', '--target', 'cursor', '--servers', 'all-10', '--stdout'], tmp);
       assert.equal(gen10.status, 0, gen10.stderr);
       const cfg10 = JSON.parse(gen10.stdout) as { mcpServers: Record<string, { url: string; timeout: number }> };
       assert.equal(Object.keys(cfg10.mcpServers).length, 10);

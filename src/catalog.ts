@@ -15,8 +15,8 @@ export interface VerifiedApifyServer {
 export const APIFY_HUB_URL = 'https://craftcamp1.github.io/apify-mcp-servers/';
 export const APIFY_HUB_REPO_URL = 'https://github.com/CraftCamp1/apify-mcp-servers';
 
-/** Flip to true once Wave-2 Actors (#6-#10) are public on Apify Store. */
-export const WAVE2_LIVE_DEFAULT = false;
+/** Wave-2 Actors (#6-#10) are live & public on Apify Store alongside Wave-1 (#1-#5). */
+export const WAVE2_LIVE_DEFAULT = true;
 
 export const VERIFIED_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
   {
@@ -126,7 +126,7 @@ export const STAGED_WAVE2_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
     storeUrl: 'https://apify.com/salmon_chaparral/news-rss-article-mcp',
     tools: ['search_google_news', 'read_rss_feeds', 'search_hacker_news', 'extract_article_markdown'],
     wave: 2,
-    status: 'staged',
+    status: 'live',
   },
   {
     slug: 'prediction-markets-mcp',
@@ -140,7 +140,7 @@ export const STAGED_WAVE2_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
     storeUrl: 'https://apify.com/salmon_chaparral/prediction-markets-mcp',
     tools: ['search_prediction_markets', 'get_market_orderbook', 'compare_cross_venue_odds', 'get_top_movers_and_volume'],
     wave: 2,
-    status: 'staged',
+    status: 'live',
   },
   {
     slug: 'sec-edgar-filings-mcp',
@@ -154,7 +154,7 @@ export const STAGED_WAVE2_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
     storeUrl: 'https://apify.com/salmon_chaparral/sec-edgar-filings-mcp',
     tools: ['get_company_filings', 'get_xbrl_financials', 'get_insider_form4_trades', 'search_formd_funding', 'search_sec_filings_fulltext'],
     wave: 2,
-    status: 'staged',
+    status: 'live',
   },
   {
     slug: 'substack-podcast-intel',
@@ -168,7 +168,7 @@ export const STAGED_WAVE2_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
     storeUrl: 'https://apify.com/salmon_chaparral/substack-podcast-intel',
     tools: ['search_substack_publications', 'get_substack_posts', 'search_podcasts_with_contacts', 'get_podcast_reviews_and_charts'],
     wave: 2,
-    status: 'staged',
+    status: 'live',
   },
   {
     slug: 'extension-plugin-intel',
@@ -182,17 +182,17 @@ export const STAGED_WAVE2_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
     storeUrl: 'https://apify.com/salmon_chaparral/extension-plugin-intel',
     tools: ['search_extensions_plugins', 'get_extension_details', 'get_extension_reviews', 'compare_niche_opportunities'],
     wave: 2,
-    status: 'staged',
+    status: 'live',
   },
 ];
 
 export const WAVE2_BUNDLE_SERVER: VerifiedApifyServer = {
   slug: 'apify-mcp-all-10',
-  title: 'All 10 Apify MCP Servers (Wave 1 Live + Wave 2 Staged Bundle)',
+  title: 'All 10 Verified Apify MCP Servers (Wave 1 + Wave 2 $0 Start Bundle)',
   category: 'All-in-One Bundle',
   pricing: '$0 start fee across all 10 servers · $5/mo free Apify credit',
   description:
-    'Single Streamable HTTP OAuth endpoint exposing all 5 live Wave-1 + 5 staged Wave-2 salmon_chaparral Apify MCP servers.',
+    'Single Streamable HTTP OAuth endpoint exposing all 10 live Wave-1 & Wave-2 salmon_chaparral Apify MCP servers.',
   oauthUrl:
     'https://mcp.apify.com/?tools=' +
     [
@@ -223,7 +223,7 @@ export const WAVE2_BUNDLE_SERVER: VerifiedApifyServer = {
     'search_extensions_plugins',
   ],
   wave: 2,
-  status: 'staged',
+  status: 'live',
 };
 
 export function getCatalogServers(options: { includeStaged?: boolean } = {}): readonly VerifiedApifyServer[] {

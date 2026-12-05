@@ -47,8 +47,8 @@
     },
     {
       "@type": "ItemList",
-      "name": "Verified Remote Streamable HTTP Apify MCP Servers (5 Live, $0 Start Fee)",
-      "numberOfItems": 5,
+      "name": "Verified Remote Streamable HTTP Apify MCP Servers (10 Live, $0 Start Fee)",
+      "numberOfItems": 10,
       "itemListElement": [
         {
           "@type": "ListItem",
@@ -79,6 +79,36 @@
           "position": 5,
           "name": "App Store & Google Play Scraper: Reviews, Charts & ASO (MCP)",
           "url": "https://apify.com/salmon_chaparral/mobile-app-store-intel"
+        },
+        {
+          "@type": "ListItem",
+          "position": 6,
+          "name": "Google News, RSS Feed & Article Markdown Scraper (MCP)",
+          "url": "https://apify.com/salmon_chaparral/news-rss-article-mcp"
+        },
+        {
+          "@type": "ListItem",
+          "position": 7,
+          "name": "Polymarket & Kalshi Odds, Orderbook & Arb Scraper (MCP)",
+          "url": "https://apify.com/salmon_chaparral/prediction-markets-mcp"
+        },
+        {
+          "@type": "ListItem",
+          "position": 8,
+          "name": "SEC EDGAR Scraper: 10-K/10-Q, XBRL, Form 4 & Form D (MCP)",
+          "url": "https://apify.com/salmon_chaparral/sec-edgar-filings-mcp"
+        },
+        {
+          "@type": "ListItem",
+          "position": 9,
+          "name": "Substack & Apple Podcasts Scraper: Posts, RSS & Emails (MCP)",
+          "url": "https://apify.com/salmon_chaparral/substack-podcast-intel"
+        },
+        {
+          "@type": "ListItem",
+          "position": 10,
+          "name": "Chrome, Firefox, VS Code & WP Extension Scraper (MCP)",
+          "url": "https://apify.com/salmon_chaparral/extension-plugin-intel"
         }
       ]
     },
@@ -121,13 +151,13 @@
       <div class="eyebrow">MIT Open Source · Zero Runtime Dependencies · Node.js 18+</div>
       <h1>MCP Config Guard</h1>
       <p class="lead">
-        Lint <code>.cursor/mcp.json</code>, <code>.vscode/mcp.json</code>, <code>claude_desktop_config.json</code>, <code>mcp.yaml</code>, <code>AGENTS.md</code>, and <code>.cursorrules</code> against <strong>16 security &amp; reliability rules (MCP001–MCP016)</strong> — plus generate clean, 0-warning configs wired to <strong>5 live hosted Apify MCP servers</strong>.
+        Lint <code>.cursor/mcp.json</code>, <code>.vscode/mcp.json</code>, <code>claude_desktop_config.json</code>, <code>mcp.yaml</code>, <code>AGENTS.md</code>, and <code>.cursorrules</code> against <strong>16 security &amp; reliability rules (MCP001–MCP016)</strong> — plus generate clean, 0-warning configs wired to <strong>10 live hosted $0-start Apify MCP servers</strong>.
       </p>
       <div class="header-actions">
         <a class="btn btn-primary" href="#builder">Build Verified MCP Config</a>
         <a class="btn btn-secondary" href="https://github.com/CraftCamp1/mcp-config-guard">GitHub Repo &amp; Action</a>
         <a class="btn btn-secondary" href="https://github.com/CraftCamp1/mcp-config-guard/releases/tag/v1.0.0">Download VSIX (v1.0.0)</a>
-        <a class="btn btn-secondary" href="https://craftcamp1.github.io/apify-mcp-servers/">5 Hosted Apify MCP Servers</a>
+        <a class="btn btn-secondary" href="https://craftcamp1.github.io/apify-mcp-servers/">10 Hosted Apify MCP Servers</a>
       </div>
       <div class="meta-strip">
         <span>CLI: <code>npx -y github:CraftCamp1/mcp-config-guard .</code></span>
@@ -166,14 +196,14 @@
           <label class="server-check"><input type="checkbox" value="mobile-app-store-intel" checked /> App Store &amp; Google Play Scraper</label>
         </div>
         <div class="copy-row" style="margin-bottom: 10px;">
-          <label class="server-check" style="display:inline-flex;"><input type="checkbox" id="wave2-toggle" /> Preview Wave-2 Staged Catalog (5 upcoming $0-start servers)</label>
+          <label class="server-check" style="display:inline-flex;"><input type="checkbox" id="wave2-toggle" checked /> Include Wave-2 Live Catalog (5 additional $0-start servers)</label>
         </div>
-        <div class="server-checks" id="wave2-checks" hidden>
-          <label class="server-check"><input type="checkbox" value="news-rss-article-mcp" data-wave="2" /> Google News, RSS &amp; Markdown Scraper (Staged)</label>
-          <label class="server-check"><input type="checkbox" value="prediction-markets-mcp" data-wave="2" /> Polymarket &amp; Kalshi Odds &amp; Orderbooks (Staged)</label>
-          <label class="server-check"><input type="checkbox" value="sec-edgar-filings-mcp" data-wave="2" /> SEC EDGAR 10-K/XBRL/Form 4 Scraper (Staged)</label>
-          <label class="server-check"><input type="checkbox" value="substack-podcast-intel" data-wave="2" /> Substack &amp; Apple Podcasts Scraper (Staged)</label>
-          <label class="server-check"><input type="checkbox" value="extension-plugin-intel" data-wave="2" /> Chrome/VS Code/WP Extension Scraper (Staged)</label>
+        <div class="server-checks" id="wave2-checks">
+          <label class="server-check"><input type="checkbox" value="news-rss-article-mcp" data-wave="2" checked /> Google News, RSS &amp; Markdown Scraper</label>
+          <label class="server-check"><input type="checkbox" value="prediction-markets-mcp" data-wave="2" checked /> Polymarket &amp; Kalshi Odds &amp; Orderbooks</label>
+          <label class="server-check"><input type="checkbox" value="sec-edgar-filings-mcp" data-wave="2" checked /> SEC EDGAR 10-K/XBRL/Form 4 Scraper</label>
+          <label class="server-check"><input type="checkbox" value="substack-podcast-intel" data-wave="2" checked /> Substack &amp; Apple Podcasts Scraper</label>
+          <label class="server-check"><input type="checkbox" value="extension-plugin-intel" data-wave="2" checked /> Chrome/VS Code/WP Extension Scraper</label>
         </div>
         <div class="copy-row">
           <span id="cli-label">CLI command: <code id="cli-cmd"></code></span>
@@ -187,7 +217,7 @@
     </section>
 
     <section id="servers">
-      <h2>5 Live Hosted Apify MCP Servers ($0 Actor Start Fee)</h2>
+      <h2>10 Live Hosted Apify MCP Servers ($0 Actor Start Fee)</h2>
       <p class="section-lead">
         Drop these Streamable HTTP endpoints (<code>https://mcp.apify.com/?tools=salmon_chaparral/...</code>) into Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, or n8n. Zero start fee; failed or unreachable targets are never charged.
       </p>
@@ -240,6 +270,51 @@
             <a href="https://apify.com/salmon_chaparral/mobile-app-store-intel">Apify Store</a>
             <a href="https://craftcamp1.github.io/apify-mcp-servers/servers/mobile-app-store-intel.html">Docs &amp; Tools</a>
             <a href="https://glama.ai/mcp/connectors/io.github.CraftCamp1/mobile-app-store-intel">Glama</a>
+          </div>
+        </article>
+        <article class="card">
+          <h3>Google News, RSS Feed &amp; Article Markdown Scraper (MCP)</h3>
+          <p>Search Google News &amp; Hacker News, parse RSS/Atom feeds, and extract clean Markdown articles at 256 MB RAM.</p>
+          <div class="price-tag">$0 start fee · $0.0005/item FREE · $0.0002 GOLD+ · 256 MB RAM</div>
+          <div class="card-links">
+            <a href="https://apify.com/salmon_chaparral/news-rss-article-mcp">Apify Store</a>
+            <a href="https://glama.ai/mcp/connectors/io.github.CraftCamp1/news-rss-article-mcp">Glama</a>
+          </div>
+        </article>
+        <article class="card">
+          <h3>Polymarket &amp; Kalshi Odds, Orderbook &amp; Arb Scraper (MCP)</h3>
+          <p>Fetch live prediction market odds, L2 orderbooks, cross-venue spreads, and top movers across Polymarket &amp; Kalshi.</p>
+          <div class="price-tag">$0 start fee · $0.0010/market FREE · $0.0004 GOLD+ · 256 MB RAM</div>
+          <div class="card-links">
+            <a href="https://apify.com/salmon_chaparral/prediction-markets-mcp">Apify Store</a>
+            <a href="https://glama.ai/mcp/connectors/io.github.CraftCamp1/prediction-markets-mcp">Glama</a>
+          </div>
+        </article>
+        <article class="card">
+          <h3>SEC EDGAR Scraper: 10-K/10-Q, XBRL, Form 4 &amp; Form D (MCP)</h3>
+          <p>Query SEC EDGAR 10-K/10-Q/8-K filings, XBRL financials, insider Form 4 trades, and Form D funding disclosures.</p>
+          <div class="price-tag">$0 start fee · $0.0020/filing FREE · $0.0008 GOLD+ · 256 MB RAM</div>
+          <div class="card-links">
+            <a href="https://apify.com/salmon_chaparral/sec-edgar-filings-mcp">Apify Store</a>
+            <a href="https://glama.ai/mcp/connectors/io.github.CraftCamp1/sec-edgar-filings-mcp">Glama</a>
+          </div>
+        </article>
+        <article class="card">
+          <h3>Substack &amp; Apple Podcasts Scraper: Posts, RSS &amp; Emails (MCP)</h3>
+          <p>Extract Substack newsletters/posts and Apple Podcasts metadata, host emails, top charts, and listener reviews.</p>
+          <div class="price-tag">$0 start fee · $0.0025/creator FREE · $0.0010 GOLD+ · 256 MB RAM</div>
+          <div class="card-links">
+            <a href="https://apify.com/salmon_chaparral/substack-podcast-intel">Apify Store</a>
+            <a href="https://glama.ai/mcp/connectors/io.github.CraftCamp1/substack-podcast-intel">Glama</a>
+          </div>
+        </article>
+        <article class="card">
+          <h3>Chrome, Firefox, VS Code &amp; WP Extension Scraper (MCP)</h3>
+          <p>Search, profile, and compare extensions/plugins and user reviews across Chrome Web Store, Firefox AMO, VS Code &amp; WordPress.</p>
+          <div class="price-tag">$0 start fee · $0.0015/listing FREE · $0.0006 GOLD+ · 256 MB RAM</div>
+          <div class="card-links">
+            <a href="https://apify.com/salmon_chaparral/extension-plugin-intel">Apify Store</a>
+            <a href="https://glama.ai/mcp/connectors/io.github.CraftCamp1/extension-plugin-intel">Glama</a>
           </div>
         </article>
       </div>
@@ -360,11 +435,10 @@ jobs:
             : w2.length === 0 && w1.length === 5
               ? "all-5"
               : slugs.join(",");
-        const stagedFlag = w2.length > 0 ? " --include-staged" : "";
         cmd.textContent =
           client === "claude-code"
             ? 'claude mcp add --transport http ' + name + ' "' + url + '"'
-            : "npx -y github:CraftCamp1/mcp-config-guard generate --target " + client + " --servers " + serverArg + stagedFlag;
+            : "npx -y github:CraftCamp1/mcp-config-guard generate --target " + client + " --servers " + serverArg;
 
         if (client === "claude-code") {
           const authFlag = authMode === "bearer" ? ' --header "Authorization: Bearer $APIFY_TOKEN"' : "";

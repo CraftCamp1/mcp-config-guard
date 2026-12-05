@@ -13,8 +13,8 @@ export interface VerifiedApifyServer {
 }
 export declare const APIFY_HUB_URL = "https://craftcamp1.github.io/apify-mcp-servers/";
 export declare const APIFY_HUB_REPO_URL = "https://github.com/CraftCamp1/apify-mcp-servers";
-/** Flip to true once Wave-2 Actors (#6-#10) are public on Apify Store. */
-export declare const WAVE2_LIVE_DEFAULT = false;
+/** Wave-2 Actors (#6-#10) are live & public on Apify Store alongside Wave-1 (#1-#5). */
+export declare const WAVE2_LIVE_DEFAULT = true;
 export declare const VERIFIED_APIFY_SERVERS: readonly VerifiedApifyServer[];
 export declare const STAGED_WAVE2_APIFY_SERVERS: readonly VerifiedApifyServer[];
 export declare const WAVE2_BUNDLE_SERVER: VerifiedApifyServer;

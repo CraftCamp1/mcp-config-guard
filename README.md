@@ -154,13 +154,23 @@ Run `npx -y github:CraftCamp1/mcp-config-guard init --target cursor --servers al
 | **[Shopify Store Scraper: App Detector, Products & Emails (MCP)](https://apify.com/salmon_chaparral/shopify-store-intel)** | `$0 start` · from `$0.0015/store` | `profile_shopify_store`, `detect_shopify_apps`, `extract_shopify_products` | `https://mcp.apify.com/?tools=salmon_chaparral/shopify-store-intel` |
 | **[llms.txt & AI Crawler Checker: Technical SEO & GEO (MCP)](https://apify.com/salmon_chaparral/seo-llms-auditor)** | `$0 start` · from `$0.0018/page` | `audit_page_seo`, `audit_ai_readiness`, `extract_sitemap_urls` | `https://mcp.apify.com/?tools=salmon_chaparral/seo-llms-auditor` |
 | **[App Store & Google Play Scraper: Reviews, Charts & ASO (MCP)](https://apify.com/salmon_chaparral/mobile-app-store-intel)** | `$0 start` · from `$0.0006/app` | `search_mobile_apps`, `get_app_profile`, `get_app_reviews`, `get_app_store_charts` | `https://mcp.apify.com/?tools=salmon_chaparral/mobile-app-store-intel` |
+| **[Google News, RSS Feed & Article Markdown Scraper (MCP)](https://apify.com/salmon_chaparral/news-rss-article-mcp)** | `$0 start` · from `$0.0002/item` | `search_google_news`, `read_rss_feeds`, `search_hacker_news`, `extract_article_markdown` | `https://mcp.apify.com/?tools=salmon_chaparral/news-rss-article-mcp` |
+| **[Polymarket & Kalshi Odds, Orderbook & Arb Scraper (MCP)](https://apify.com/salmon_chaparral/prediction-markets-mcp)** | `$0 start` · from `$0.0004/market` | `search_prediction_markets`, `get_market_orderbook`, `compare_cross_venue_odds` | `https://mcp.apify.com/?tools=salmon_chaparral/prediction-markets-mcp` |
+| **[SEC EDGAR Scraper: 10-K/10-Q, XBRL, Form 4 & Form D (MCP)](https://apify.com/salmon_chaparral/sec-edgar-filings-mcp)** | `$0 start` · from `$0.0008/filing` | `get_company_filings`, `get_xbrl_financials`, `get_insider_form4_trades`, `search_formd_funding` | `https://mcp.apify.com/?tools=salmon_chaparral/sec-edgar-filings-mcp` |
+| **[Substack & Apple Podcasts Scraper: Posts, RSS & Emails (MCP)](https://apify.com/salmon_chaparral/substack-podcast-intel)** | `$0 start` · from `$0.001/creator` | `search_substack_publications`, `get_substack_posts`, `search_podcasts_with_contacts` | `https://mcp.apify.com/?tools=salmon_chaparral/substack-podcast-intel` |
+| **[Chrome, Firefox, VS Code & WP Extension Scraper (MCP)](https://apify.com/salmon_chaparral/extension-plugin-intel)** | `$0 start` · from `$0.0006/listing` | `search_extensions_plugins`, `get_extension_details`, `get_extension_reviews` | `https://mcp.apify.com/?tools=salmon_chaparral/extension-plugin-intel` |
 
 ### Copy-Paste `$0`-Start Hosted MCP Presets (0 Warnings)
 
-**Claude Code (1-line native OAuth 2.1 — all 5 servers):**
+**Claude Code (1-line native OAuth 2.1 — all 10 live servers):**
 ```bash
 claude mcp add --transport http craftcamp-apify-mcp \
-  "https://mcp.apify.com/?tools=salmon_chaparral/ats-career-jobs-mcp,salmon_chaparral/domain-contact-tech-enricher,salmon_chaparral/shopify-store-intel,salmon_chaparral/seo-llms-auditor,salmon_chaparral/mobile-app-store-intel"
+  "https://mcp.apify.com/?tools=salmon_chaparral/ats-career-jobs-mcp,salmon_chaparral/domain-contact-tech-enricher,salmon_chaparral/shopify-store-intel,salmon_chaparral/seo-llms-auditor,salmon_chaparral/mobile-app-store-intel,salmon_chaparral/news-rss-article-mcp,salmon_chaparral/prediction-markets-mcp,salmon_chaparral/sec-edgar-filings-mcp,salmon_chaparral/substack-podcast-intel,salmon_chaparral/extension-plugin-intel"
+```
+
+**Cursor / VS Code / Claude Desktop / Windsurf:** scaffold all 10 servers with zero warnings in 1 command:
+```bash
+npx -y github:CraftCamp1/mcp-config-guard generate --target cursor --servers all-10 --stdout
 ```
 
 **Cursor (`.cursor/mcp.json`) / Claude Desktop (`claude_desktop_config.json`) — native OAuth 2.1 (no API key needed):**

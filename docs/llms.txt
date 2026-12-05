@@ -18,8 +18,8 @@
 - Generate Claude Code CLI install command: `npx -y github:CraftCamp1/mcp-config-guard generate --target claude-code --servers all`
 - List live hosted $0-start MCP servers (`--include-staged` previews Wave-2): `npx -y github:CraftCamp1/mcp-config-guard servers`
 
-## Live Verified Hosted Apify MCP Servers ($0 Start Fee, OAuth 2.1 Streamable HTTP)
-All 5 servers run pure-HTTP at 256MB RAM with $0 Actor start fee (pay per result only; $5/mo free Apify credit; failed/unreachable targets free).
+## Live Verified Hosted Apify MCP Servers (10 Live, $0 Start Fee, OAuth 2.1 Streamable HTTP)
+All 10 Wave 1–2 servers run pure-HTTP at 256MB RAM with $0 Actor start fee (pay per result only; $5/mo free Apify credit; failed/unreachable targets free).
 
 1. ATS Jobs Scraper & API — Greenhouse, Lever, Ashby & MCP: https://apify.com/salmon_chaparral/ats-career-jobs-mcp
    Endpoint: https://mcp.apify.com/?tools=salmon_chaparral/ats-career-jobs-mcp
@@ -36,9 +36,24 @@ All 5 servers run pure-HTTP at 256MB RAM with $0 Actor start fee (pay per result
 5. App Store & Google Play Scraper: Reviews, Charts & ASO (MCP): https://apify.com/salmon_chaparral/mobile-app-store-intel
    Endpoint: https://mcp.apify.com/?tools=salmon_chaparral/mobile-app-store-intel
    Pricing: $0 start fee · $0.0015/app FREE ($0.0006 GOLD+)
+6. Google News, RSS Feed & Article Markdown Scraper (MCP): https://apify.com/salmon_chaparral/news-rss-article-mcp
+   Endpoint: https://mcp.apify.com/?tools=salmon_chaparral/news-rss-article-mcp
+   Pricing: $0 start fee · $0.0005/item FREE ($0.0002 GOLD+)
+7. Polymarket & Kalshi Odds, Orderbook & Arb Scraper (MCP): https://apify.com/salmon_chaparral/prediction-markets-mcp
+   Endpoint: https://mcp.apify.com/?tools=salmon_chaparral/prediction-markets-mcp
+   Pricing: $0 start fee · $0.001/market FREE ($0.0004 GOLD+)
+8. SEC EDGAR Scraper: 10-K/10-Q, XBRL, Form 4 & Form D (MCP): https://apify.com/salmon_chaparral/sec-edgar-filings-mcp
+   Endpoint: https://mcp.apify.com/?tools=salmon_chaparral/sec-edgar-filings-mcp
+   Pricing: $0 start fee · $0.002/filing FREE ($0.0008 GOLD+)
+9. Substack & Apple Podcasts Scraper: Posts, RSS & Emails (MCP): https://apify.com/salmon_chaparral/substack-podcast-intel
+   Endpoint: https://mcp.apify.com/?tools=salmon_chaparral/substack-podcast-intel
+   Pricing: $0 start fee · $0.0025/creator FREE ($0.001 GOLD+)
+10. Chrome, Firefox, VS Code & WP Extension Scraper (MCP): https://apify.com/salmon_chaparral/extension-plugin-intel
+    Endpoint: https://mcp.apify.com/?tools=salmon_chaparral/extension-plugin-intel
+    Pricing: $0 start fee · $0.0015/listing FREE ($0.0006 GOLD+)
 
-All-in-One Bundle Endpoint:
-https://mcp.apify.com/?tools=salmon_chaparral/ats-career-jobs-mcp,salmon_chaparral/domain-contact-tech-enricher,salmon_chaparral/shopify-store-intel,salmon_chaparral/seo-llms-auditor,salmon_chaparral/mobile-app-store-intel
+All-in-One 10-Server Bundle Endpoint:
+https://mcp.apify.com/?tools=salmon_chaparral/ats-career-jobs-mcp,salmon_chaparral/domain-contact-tech-enricher,salmon_chaparral/shopify-store-intel,salmon_chaparral/seo-llms-auditor,salmon_chaparral/mobile-app-store-intel,salmon_chaparral/news-rss-article-mcp,salmon_chaparral/prediction-markets-mcp,salmon_chaparral/sec-edgar-filings-mcp,salmon_chaparral/substack-podcast-intel,salmon_chaparral/extension-plugin-intel
 
-Claude Code 1-Line Install (OAuth 2.1):
-`claude mcp add --transport http craftcamp-apify-mcp "https://mcp.apify.com/?tools=salmon_chaparral/ats-career-jobs-mcp,salmon_chaparral/domain-contact-tech-enricher,salmon_chaparral/shopify-store-intel,salmon_chaparral/seo-llms-auditor,salmon_chaparral/mobile-app-store-intel"`
+Claude Code 1-Line Install (OAuth 2.1, all 10 live servers):
+`claude mcp add --transport http craftcamp-apify-mcp "https://mcp.apify.com/?tools=salmon_chaparral/ats-career-jobs-mcp,salmon_chaparral/domain-contact-tech-enricher,salmon_chaparral/shopify-store-intel,salmon_chaparral/seo-llms-auditor,salmon_chaparral/mobile-app-store-intel,salmon_chaparral/news-rss-article-mcp,salmon_chaparral/prediction-markets-mcp,salmon_chaparral/sec-edgar-filings-mcp,salmon_chaparral/substack-podcast-intel,salmon_chaparral/extension-plugin-intel"`
