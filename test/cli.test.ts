@@ -11,8 +11,8 @@ import { SarifLog } from '../src/formatters';
 import { RULE_CATALOG } from '../src/rules';
 
 const CLI_DIST = path.resolve(__dirname, '..', '..', 'dist', 'cli.js');
-const FAKE_GH_TOKEN = 'ghp_' + 'abcdef1234567890abcdef123456';
-const FAKE_APIFY_TOKEN = 'apify_api_' + 'demo1234567890abcdef1234';
+const FAKE_GH_TOKEN = ['ghp', 'abcdef1234567890abcdef123456'].join('_');
+const FAKE_APIFY_TOKEN = ['apify', 'api', 'demo1234567890abcdef1234'].join('_');
 
 function makeTempDir(prefix: string): string {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));

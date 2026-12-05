@@ -8,9 +8,9 @@ import { classifyFile, parseJsonDocument, parseYamlDocument } from '../src/parse
 import { RULE_CATALOG, analyzeDocument, applyTextEdits } from '../src/rules';
 
 // Assemble synthetic test tokens dynamically so secret scanners never flag test fixtures.
-const FAKE_GH_TOKEN = 'ghp_' + '1234567890abcdefghijklmnop';
-const FAKE_APIFY_TOKEN = 'apify_api_' + 'supersecret1234567890';
-const FAKE_OPENAI_KEY = 'sk-proj-' + 'abcdefghijklmnopqrstuvwxyz123456';
+const FAKE_GH_TOKEN = ['ghp', '1234567890abcdefghijklmnop'].join('_');
+const FAKE_APIFY_TOKEN = ['apify', 'api', 'supersecret1234567890'].join('_');
+const FAKE_OPENAI_KEY = ['sk', 'proj', 'abcdefghijklmnopqrstuvwxyz123456'].join('-');
 
 describe('File classification', () => {
   it('classifies all supported MCP and AI agent config files on Windows & POSIX', () => {
