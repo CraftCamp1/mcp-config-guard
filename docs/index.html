@@ -47,37 +47,37 @@
     },
     {
       "@type": "ItemList",
-      "name": "Verified Remote Streamable HTTP Apify MCP Servers (5 Live)",
+      "name": "Verified Remote Streamable HTTP Apify MCP Servers (5 Live, $0 Start Fee)",
       "numberOfItems": 5,
       "itemListElement": [
         {
           "@type": "ListItem",
           "position": 1,
-          "name": "Multi-ATS Career-Site Job Extractor & MCP Server",
+          "name": "ATS Jobs Scraper & API — Greenhouse, Lever, Ashby & MCP",
           "url": "https://apify.com/salmon_chaparral/ats-career-jobs-mcp"
         },
         {
           "@type": "ListItem",
           "position": 2,
-          "name": "Website Contact, DNS Hygiene & Tech-Stack Enricher (MCP)",
+          "name": "Domain Contact Scraper, Email Hygiene & Tech Stack (MCP)",
           "url": "https://apify.com/salmon_chaparral/domain-contact-tech-enricher"
         },
         {
           "@type": "ListItem",
           "position": 3,
-          "name": "Shopify Store Intel, App Stack & Catalog Enricher (MCP)",
+          "name": "Shopify Store Scraper: App Detector, Products & Emails (MCP)",
           "url": "https://apify.com/salmon_chaparral/shopify-store-intel"
         },
         {
           "@type": "ListItem",
           "position": 4,
-          "name": "Technical SEO, Sitemap & llms.txt AI Auditor (MCP)",
+          "name": "llms.txt & AI Crawler Checker: Technical SEO & GEO (MCP)",
           "url": "https://apify.com/salmon_chaparral/seo-llms-auditor"
         },
         {
           "@type": "ListItem",
           "position": 5,
-          "name": "App Store & Google Play Intel, Charts & Reviews (MCP)",
+          "name": "App Store & Google Play Scraper: Reviews, Charts & ASO (MCP)",
           "url": "https://apify.com/salmon_chaparral/mobile-app-store-intel"
         }
       ]
@@ -140,9 +140,9 @@
 
   <main class="wrap">
     <section id="builder">
-      <h2>1-Click Verified MCP Config Builder (0 Warnings)</h2>
+      <h2>1-Click $0-Start Verified MCP Config Builder (0 Warnings)</h2>
       <p class="section-lead">
-        Every hosted Apify MCP server below runs pure-HTTP Streamable MCP at 256 MB RAM with OAuth 2.1, Pay-Per-Event billing ($5/mo free Apify credit), and passes all 16 MCP Config Guard rules out of the box.
+        Every hosted Apify MCP server below runs pure-HTTP Streamable MCP at 256 MB RAM with <strong>$0 Actor start fee</strong> (pay per result only · $5/mo free Apify credit), native OAuth 2.1, and passes all 16 MCP Config Guard rules out of the box.
       </p>
       <div class="builder">
         <div class="builder-controls">
@@ -150,34 +150,42 @@
             <button type="button" class="pill active" data-client="cursor">Cursor (.cursor/mcp.json)</button>
             <button type="button" class="pill" data-client="vscode">VS Code (.vscode/mcp.json)</button>
             <button type="button" class="pill" data-client="claude">Claude Desktop</button>
+            <button type="button" class="pill" data-client="claude-code">Claude Code CLI</button>
             <button type="button" class="pill" data-client="windsurf">Windsurf</button>
+          </div>
+          <div class="pill-group" role="group" aria-label="Authentication mode">
+            <button type="button" class="pill active" data-auth="oauth">OAuth 2.1 (No API Key)</button>
+            <button type="button" class="pill" data-auth="bearer">Bearer Token</button>
           </div>
         </div>
         <div class="server-checks" id="server-checks">
-          <label class="server-check"><input type="checkbox" value="ats-career-jobs-mcp" checked /> ATS Career Jobs MCP</label>
-          <label class="server-check"><input type="checkbox" value="domain-contact-tech-enricher" checked /> Domain Contact &amp; DNS Enricher</label>
-          <label class="server-check"><input type="checkbox" value="shopify-store-intel" checked /> Shopify Store Intel</label>
-          <label class="server-check"><input type="checkbox" value="seo-llms-auditor" checked /> Technical SEO &amp; llms.txt Auditor</label>
-          <label class="server-check"><input type="checkbox" value="mobile-app-store-intel" checked /> Mobile App Store Intel (iOS/Play)</label>
+          <label class="server-check"><input type="checkbox" value="ats-career-jobs-mcp" checked /> ATS Jobs Scraper (Greenhouse/Lever/Ashby)</label>
+          <label class="server-check"><input type="checkbox" value="domain-contact-tech-enricher" checked /> Domain Contact &amp; Email Hygiene Scraper</label>
+          <label class="server-check"><input type="checkbox" value="shopify-store-intel" checked /> Shopify Store Scraper &amp; App Detector</label>
+          <label class="server-check"><input type="checkbox" value="seo-llms-auditor" checked /> llms.txt &amp; AI Crawler SEO/GEO Checker</label>
+          <label class="server-check"><input type="checkbox" value="mobile-app-store-intel" checked /> App Store &amp; Google Play Scraper</label>
         </div>
         <div class="copy-row">
           <span id="cli-label">CLI command: <code id="cli-cmd"></code></span>
-          <button type="button" class="btn btn-secondary" id="copy-json-btn">Copy JSON Config</button>
+          <div class="pill-group">
+            <button type="button" class="btn btn-secondary" id="copy-cli-btn">Copy CLI</button>
+            <button type="button" class="btn btn-secondary" id="copy-json-btn">Copy Preset</button>
+          </div>
         </div>
         <div class="code-block"><pre id="config-output"></pre></div>
       </div>
     </section>
 
     <section id="servers">
-      <h2>5 Live Verified Hosted Apify MCP Servers</h2>
+      <h2>5 Live Hosted Apify MCP Servers ($0 Actor Start Fee)</h2>
       <p class="section-lead">
-        Drop these Streamable HTTP MCP endpoints into Claude Desktop, Cursor, VS Code, Windsurf, or n8n. Failed targets and unreachable domains are never charged.
+        Drop these Streamable HTTP endpoints (<code>https://mcp.apify.com/?tools=salmon_chaparral/...</code>) into Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, or n8n. Zero start fee; failed or unreachable targets are never charged.
       </p>
       <div class="server-grid">
         <article class="card">
-          <h3>Multi-ATS Career-Site Job Extractor &amp; MCP</h3>
-          <p>Live jobs from Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Recruitee, Teamtailor &amp; JSON-LD with domain auto-detection.</p>
-          <div class="price-tag">From $0.0008/job (GOLD+) · $0.0015 FREE · 256 MB RAM</div>
+          <h3>ATS Jobs Scraper &amp; API — Greenhouse, Lever, Ashby &amp; MCP</h3>
+          <p>Scrape live jobs from Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Recruitee, Teamtailor &amp; JSON-LD career sites with domain auto-detection.</p>
+          <div class="price-tag">$0 start fee · $0.0015/job FREE · $0.0008 GOLD+ · 256 MB RAM</div>
           <div class="card-links">
             <a href="https://apify.com/salmon_chaparral/ats-career-jobs-mcp">Apify Store</a>
             <a href="https://craftcamp1.github.io/apify-mcp-servers/servers/ats-career-jobs-mcp.html">Docs &amp; Tools</a>
@@ -185,9 +193,9 @@
           </div>
         </article>
         <article class="card">
-          <h3>Website Contact, DNS Hygiene &amp; Tech-Stack Enricher</h3>
-          <p>Extract emails, phones, socials, JSON-LD org data, native DNS MX/SPF/DMARC deliverability (0–100), and 70+ tech signatures.</p>
-          <div class="price-tag">From $0.0012/domain (GOLD+) · $0.0025 FREE · 256 MB RAM</div>
+          <h3>Domain Contact Scraper, Email Hygiene &amp; Tech Stack (MCP)</h3>
+          <p>Extract company emails, phones, socials, JSON-LD org data, native DNS MX/SPF/DMARC deliverability (0–100), RDAP domain age, and 70+ tech signatures.</p>
+          <div class="price-tag">$0 start fee · $0.0025/domain FREE · $0.0012 GOLD+ · 256 MB RAM</div>
           <div class="card-links">
             <a href="https://apify.com/salmon_chaparral/domain-contact-tech-enricher">Apify Store</a>
             <a href="https://craftcamp1.github.io/apify-mcp-servers/servers/domain-contact-tech-enricher.html">Docs &amp; Tools</a>
@@ -195,9 +203,9 @@
           </div>
         </article>
         <article class="card">
-          <h3>Shopify Store Intel, App Stack &amp; Catalog Enricher</h3>
-          <p>Verify Shopify stores, detect 130+ installed apps &amp; ad pixels, analyze pricing &amp; stock ratios, and export product catalogs.</p>
-          <div class="price-tag">From $0.0015/store (GOLD+) · $0.0030 FREE · 256 MB RAM</div>
+          <h3>Shopify Store Scraper: App Detector, Products &amp; Emails (MCP)</h3>
+          <p>Verify Shopify stores, detect 130+ installed apps &amp; ad pixels, extract store emails/socials, analyze pricing &amp; stock ratios, and export product catalogs.</p>
+          <div class="price-tag">$0 start fee · $0.0030/store FREE · $0.0015 GOLD+ · 256 MB RAM</div>
           <div class="card-links">
             <a href="https://apify.com/salmon_chaparral/shopify-store-intel">Apify Store</a>
             <a href="https://craftcamp1.github.io/apify-mcp-servers/servers/shopify-store-intel.html">Docs &amp; Tools</a>
@@ -205,9 +213,9 @@
           </div>
         </article>
         <article class="card">
-          <h3>Technical SEO, Sitemap &amp; llms.txt AI Auditor</h3>
-          <p>Audit robots.txt AI crawler policies (GPTBot, ClaudeBot, PerplexityBot), llms.txt soft-404s, .xml.gz sitemaps &amp; page SEO.</p>
-          <div class="price-tag">From $0.0018/page (GOLD+) · $0.0040 FREE · 256 MB RAM</div>
+          <h3>llms.txt &amp; AI Crawler Checker: Technical SEO &amp; GEO (MCP)</h3>
+          <p>Audit robots.txt AI crawler policies (GPTBot, ClaudeBot, PerplexityBot, OAI-SearchBot), llms.txt soft-404s, .xml.gz sitemaps, JSON-LD &amp; page SEO/GEO.</p>
+          <div class="price-tag">$0 start fee · $0.0040/page FREE · $0.0018 GOLD+ · 256 MB RAM</div>
           <div class="card-links">
             <a href="https://apify.com/salmon_chaparral/seo-llms-auditor">Apify Store</a>
             <a href="https://craftcamp1.github.io/apify-mcp-servers/servers/seo-llms-auditor.html">Docs &amp; Tools</a>
@@ -215,9 +223,9 @@
           </div>
         </article>
         <article class="card">
-          <h3>App Store &amp; Google Play Intel, Charts &amp; Reviews</h3>
-          <p>Cross-store app metadata, Apple Top Free/Paid/Grossing leaderboards, keyword search, and paginated iOS &amp; Android reviews.</p>
-          <div class="price-tag">From $0.0006/app · $0.00008/review (GOLD+) · 256 MB RAM</div>
+          <h3>App Store &amp; Google Play Scraper: Reviews, Charts &amp; ASO (MCP)</h3>
+          <p>Search iOS App Store &amp; Google Play, track Apple Top Free/Paid/Grossing leaderboards, and extract ratings, ASO metadata &amp; paginated user reviews.</p>
+          <div class="price-tag">$0 start fee · $0.0015/app FREE · $0.0006 GOLD+ · 256 MB RAM</div>
           <div class="card-links">
             <a href="https://apify.com/salmon_chaparral/mobile-app-store-intel">Apify Store</a>
             <a href="https://craftcamp1.github.io/apify-mcp-servers/servers/mobile-app-store-intel.html">Docs &amp; Tools</a>
@@ -314,62 +322,61 @@ jobs:
   <script>
     (function () {
       let client = "cursor";
-      const pills = document.querySelectorAll(".pill");
+      let authMode = "oauth";
+      const clientPills = document.querySelectorAll(".pill[data-client]");
+      const authPills = document.querySelectorAll(".pill[data-auth]");
       const checks = document.querySelectorAll("#server-checks input[type=checkbox]");
       const out = document.getElementById("config-output");
       const cmd = document.getElementById("cli-cmd");
       const copyBtn = document.getElementById("copy-json-btn");
+      const copyCliBtn = document.getElementById("copy-cli-btn");
 
       function render() {
         const selected = Array.from(checks).filter((c) => c.checked).map((c) => c.value);
         const slugs = selected.length ? selected : ["ats-career-jobs-mcp"];
         const tools = slugs.map((s) => "salmon_chaparral/" + s).join(",");
         const url = "https://mcp.apify.com/?tools=" + tools;
-        const name = slugs.length === 1 ? slugs[0] : "craftcamp1-apify-mcp";
+        const name = slugs.length === 1 ? slugs[0] : "craftcamp-apify-mcp";
         const serverArg = slugs.length === 5 ? "all-5" : slugs.join(",");
-        cmd.textContent = "npx -y github:CraftCamp1/mcp-config-guard init --target " + client + " --servers " + serverArg;
+        const cliTarget = client === "claude-code" ? "claude" : client;
+        cmd.textContent =
+          client === "claude-code"
+            ? 'claude mcp add --transport http ' + name + ' "' + url + '"'
+            : "npx -y github:CraftCamp1/mcp-config-guard init --target " + cliTarget + " --servers " + serverArg;
 
-        let cfg;
-        if (client === "vscode") {
-          cfg = {
-            servers: {
-              [name]: {
-                type: "http",
-                url: url,
-                headers: { Authorization: "Bearer ${input:apify_token}" },
-                timeout: 30000
-              }
-            }
-          };
-        } else if (client === "windsurf") {
-          cfg = {
-            mcpServers: {
-              [name]: {
-                serverUrl: url,
-                headers: { Authorization: "Bearer ${env:APIFY_API_TOKEN}" },
-                timeout: 30000
-              }
-            }
-          };
-        } else {
-          cfg = {
-            mcpServers: {
-              [name]: {
-                url: url,
-                headers: { Authorization: "Bearer ${env:APIFY_API_TOKEN}" },
-                timeout: 30000
-              }
-            }
-          };
+        if (client === "claude-code") {
+          const authFlag = authMode === "bearer" ? ' --header "Authorization: Bearer $APIFY_TOKEN"' : "";
+          out.textContent = 'claude mcp add --transport http ' + name + authFlag + ' "' + url + '"';
+          return;
         }
+
+        const headers =
+          authMode === "bearer"
+            ? { Authorization: client === "vscode" ? "Bearer ${input:apify_token}" : "Bearer ${env:APIFY_TOKEN}" }
+            : undefined;
+
+        const entry =
+          client === "windsurf"
+            ? Object.assign({ serverUrl: url, timeout: 30000 }, headers ? { headers } : {})
+            : Object.assign({ type: "http", url: url, timeout: 30000 }, headers ? { headers } : {});
+
+        const cfg = client === "vscode" ? { servers: { [name]: entry } } : { mcpServers: { [name]: entry } };
         out.textContent = JSON.stringify(cfg, null, 2);
       }
 
-      pills.forEach((p) => {
+      clientPills.forEach((p) => {
         p.addEventListener("click", () => {
-          pills.forEach((x) => x.classList.remove("active"));
+          clientPills.forEach((x) => x.classList.remove("active"));
           p.classList.add("active");
           client = p.getAttribute("data-client");
+          render();
+        });
+      });
+      authPills.forEach((p) => {
+        p.addEventListener("click", () => {
+          authPills.forEach((x) => x.classList.remove("active"));
+          p.classList.add("active");
+          authMode = p.getAttribute("data-auth");
           render();
         });
       });
@@ -378,7 +385,14 @@ jobs:
         if (navigator.clipboard) {
           navigator.clipboard.writeText(out.textContent);
           copyBtn.textContent = "Copied!";
-          setTimeout(() => { copyBtn.textContent = "Copy JSON Config"; }, 1400);
+          setTimeout(() => { copyBtn.textContent = "Copy Preset"; }, 1400);
+        }
+      });
+      copyCliBtn.addEventListener("click", () => {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(cmd.textContent);
+          copyCliBtn.textContent = "Copied!";
+          setTimeout(() => { copyCliBtn.textContent = "Copy CLI"; }, 1400);
         }
       });
       render();

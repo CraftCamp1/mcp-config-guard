@@ -318,7 +318,25 @@ describe('CLI end-to-end execution (node dist/cli.js)', () => {
       assert.equal(runCliProcess(['--version'], tmp).stdout.trim(), '1.0.0');
       assert.match(runCliProcess(['--help'], tmp).stdout, /mcp-config-guard/);
       assert.match(runCliProcess(['rules'], tmp).stdout, /MCP016/);
-      assert.match(runCliProcess(['servers'], tmp).stdout, /ats-career-jobs-mcp/);
+      const serversOut = runCliProcess(['servers'], tmp).stdout;
+      assert.match(serversOut, /\$0 Actor Start Fee/);
+      assert.match(serversOut, /claude mcp add --transport http ats-career-jobs-mcp/);
+      for (const s of VERIFIED_APIFY_SERVERS) {
+        assert.ok(serversOut.includes(s.oauthUrl), `Missing OAuth URL for ${s.slug}`);
+        assert.ok(serversOut.includes(s.pricing), `Missing pricing for ${s.slug}`);
+      }
+
+      // Verify GitHub Pages docs stay aligned with all 5 live Wave-1 $0-start endpoints
+      const repoRoot = path.resolve(__dirname, '..', '..');
+      const pagesHtml = fs.readFileSync(path.join(repoRoot, 'docs', 'index.html'), 'utf8');
+      const llmsTxt = fs.readFileSync(path.join(repoRoot, 'docs', 'llms.txt'), 'utf8');
+      assert.match(pagesHtml, /\$0 Actor start fee/i);
+      assert.match(pagesHtml, /data-client="claude-code"/);
+      assert.match(pagesHtml, /data-auth="oauth"/);
+      for (const s of VERIFIED_APIFY_SERVERS.filter((x) => x.slug !== 'apify-mcp-all')) {
+        assert.ok(pagesHtml.includes(s.slug), `docs/index.html missing ${s.slug}`);
+        assert.ok(llmsTxt.includes(s.oauthUrl), `docs/llms.txt missing ${s.oauthUrl}`);
+      }
 
       // Test GitHub Action entrypoint (src/action.ts) writing GITHUB_OUTPUT, GITHUB_STEP_SUMMARY, and SARIF
       fs.writeFileSync(

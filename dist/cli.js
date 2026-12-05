@@ -97,13 +97,15 @@ function formatRulesTable() {
 }
 function formatServersTable() {
     const lines = [
-        'Live Verified Hosted Apify MCP Servers (Streamable HTTP OAuth / Bearer):',
+        'Live Verified Hosted Apify MCP Servers ($0 Actor Start Fee · Streamable HTTP OAuth 2.1):',
         `Directory Hub: ${catalog_1.APIFY_HUB_URL}`,
         '',
     ];
     for (const s of catalog_1.VERIFIED_APIFY_SERVERS) {
         lines.push(`- ${s.slug} (${s.title})`);
+        lines.push(`  Pricing:        ${s.pricing}`);
         lines.push(`  OAuth Endpoint: ${s.oauthUrl}`);
+        lines.push(`  Claude Code:    ${(0, catalog_1.buildClaudeCodeAddCommand)(s)}`);
         lines.push(`  Store / Docs:   ${s.storeUrl}`);
         lines.push(`  Tools:          ${s.tools.join(', ')}`);
     }

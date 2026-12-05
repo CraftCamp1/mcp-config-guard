@@ -6,6 +6,7 @@ import {
   McpConfigTarget,
   TransportMode,
   VERIFIED_APIFY_SERVERS,
+  buildClaudeCodeAddCommand,
 } from './catalog';
 import { formatScanResult, formatSarif } from './formatters';
 import { scaffoldMcpConfig } from './init';
@@ -77,13 +78,15 @@ function formatRulesTable(): string {
 
 function formatServersTable(): string {
   const lines = [
-    'Live Verified Hosted Apify MCP Servers (Streamable HTTP OAuth / Bearer):',
+    'Live Verified Hosted Apify MCP Servers ($0 Actor Start Fee · Streamable HTTP OAuth 2.1):',
     `Directory Hub: ${APIFY_HUB_URL}`,
     '',
   ];
   for (const s of VERIFIED_APIFY_SERVERS) {
     lines.push(`- ${s.slug} (${s.title})`);
+    lines.push(`  Pricing:        ${s.pricing}`);
     lines.push(`  OAuth Endpoint: ${s.oauthUrl}`);
+    lines.push(`  Claude Code:    ${buildClaudeCodeAddCommand(s)}`);
     lines.push(`  Store / Docs:   ${s.storeUrl}`);
     lines.push(`  Tools:          ${s.tools.join(', ')}`);
   }

@@ -2,6 +2,7 @@ export interface VerifiedApifyServer {
   slug: string;
   title: string;
   category: string;
+  pricing: string;
   description: string;
   oauthUrl: string;
   standbyUrl: string;
@@ -15,10 +16,11 @@ export const APIFY_HUB_REPO_URL = 'https://github.com/CraftCamp1/apify-mcp-serve
 export const VERIFIED_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
   {
     slug: 'ats-career-jobs-mcp',
-    title: 'Multi-ATS Career Jobs MCP',
+    title: 'ATS Jobs Scraper & API — Greenhouse, Lever, Ashby & MCP',
     category: 'Recruiting & Jobs',
+    pricing: '$0 start fee · $0.0015/job FREE ($0.0008 GOLD+)',
     description:
-      'Auto-detect ATS platforms and extract live open jobs across Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee, and Teamtailor.',
+      'Scrape live open job postings across Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee, Teamtailor, and JSON-LD career sites — $0 Actor start fee.',
     oauthUrl: 'https://mcp.apify.com/?tools=salmon_chaparral/ats-career-jobs-mcp',
     standbyUrl: 'https://salmon-chaparral--ats-career-jobs-mcp.apify.actor/mcp',
     storeUrl: 'https://apify.com/salmon_chaparral/ats-career-jobs-mcp',
@@ -26,10 +28,11 @@ export const VERIFIED_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
   },
   {
     slug: 'domain-contact-tech-enricher',
-    title: 'Domain Contact & Tech Stack Enricher',
+    title: 'Domain Contact Scraper, Email Hygiene & Tech Stack (MCP)',
     category: 'Lead Gen & Enrichment',
+    pricing: '$0 start fee · $0.0025/domain FREE ($0.0012 GOLD+)',
     description:
-      'Extract emails, phones, social links, DNS/MX/SPF/DMARC email hygiene, and 70+ website tech-stack signatures.',
+      'Scrape company domain emails, phones, socials, DNS MX/SPF/DMARC email hygiene, RDAP domain age, and 70+ tech stacks — $0 start fee, unreachable domains free.',
     oauthUrl: 'https://mcp.apify.com/?tools=salmon_chaparral/domain-contact-tech-enricher',
     standbyUrl: 'https://salmon-chaparral--domain-contact-tech-enricher.apify.actor/mcp',
     storeUrl: 'https://apify.com/salmon_chaparral/domain-contact-tech-enricher',
@@ -37,10 +40,11 @@ export const VERIFIED_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
   },
   {
     slug: 'shopify-store-intel',
-    title: 'Shopify Store Intel',
+    title: 'Shopify Store Scraper: App Detector, Products & Emails (MCP)',
     category: 'E-commerce',
+    pricing: '$0 start fee · $0.003/store FREE ($0.0015 GOLD+)',
     description:
-      'Verify Shopify storefronts, detect 120+ installed apps & pixels, analyze catalog pricing/inventory, and export products.',
+      'Verify Shopify storefronts, detect 130+ installed apps & ad pixels, extract store emails/socials, and export full product catalogs — $0 start fee, non-Shopify free.',
     oauthUrl: 'https://mcp.apify.com/?tools=salmon_chaparral/shopify-store-intel',
     standbyUrl: 'https://salmon-chaparral--shopify-store-intel.apify.actor/mcp',
     storeUrl: 'https://apify.com/salmon_chaparral/shopify-store-intel',
@@ -48,10 +52,11 @@ export const VERIFIED_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
   },
   {
     slug: 'seo-llms-auditor',
-    title: 'Technical SEO & llms.txt AI Auditor',
+    title: 'llms.txt & AI Crawler Checker: Technical SEO & GEO (MCP)',
     category: 'SEO & AI Readiness',
+    pricing: '$0 start fee · $0.004/page FREE ($0.0018 GOLD+)',
     description:
-      'Audit page technical SEO, XML/gzip sitemaps, robots.txt AI crawler rules, and llms.txt / llms-full.txt readiness.',
+      'Check GPTBot/ClaudeBot/PerplexityBot robots.txt rules, llms.txt soft-404s, XML/gzip sitemaps, JSON-LD, and technical SEO/GEO — $0 Actor start fee.',
     oauthUrl: 'https://mcp.apify.com/?tools=salmon_chaparral/seo-llms-auditor',
     standbyUrl: 'https://salmon-chaparral--seo-llms-auditor.apify.actor/mcp',
     storeUrl: 'https://apify.com/salmon_chaparral/seo-llms-auditor',
@@ -59,10 +64,11 @@ export const VERIFIED_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
   },
   {
     slug: 'mobile-app-store-intel',
-    title: 'Mobile App Store Intel (iOS & Google Play)',
+    title: 'App Store & Google Play Scraper: Reviews, Charts & ASO (MCP)',
     category: 'App Store Analytics',
+    pricing: '$0 start fee · $0.0015/app FREE ($0.0006 GOLD+)',
     description:
-      'Search Apple App Store and Google Play, fetch app profiles, extract filtered reviews, and pull top country charts.',
+      'Search Apple App Store and Google Play, track top free/paid/grossing charts, and extract ratings, ASO metadata, and user reviews — $0 Actor start fee.',
     oauthUrl: 'https://mcp.apify.com/?tools=salmon_chaparral/mobile-app-store-intel',
     standbyUrl: 'https://salmon-chaparral--mobile-app-store-intel.apify.actor/mcp',
     storeUrl: 'https://apify.com/salmon_chaparral/mobile-app-store-intel',
@@ -70,10 +76,11 @@ export const VERIFIED_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
   },
   {
     slug: 'apify-mcp-all',
-    title: 'All 5 Verified Apify MCP Servers (Bundle)',
+    title: 'All 5 Verified Apify MCP Servers ($0 Start Bundle)',
     category: 'All-in-One Bundle',
+    pricing: '$0 start fee across all 5 servers · $5/mo free Apify credit',
     description:
-      'Single Streamable HTTP OAuth endpoint exposing all 5 live salmon_chaparral Apify MCP servers.',
+      'Single Streamable HTTP OAuth endpoint exposing all 5 live $0-start-fee salmon_chaparral Apify MCP servers.',
     oauthUrl:
       'https://mcp.apify.com/?tools=salmon_chaparral/ats-career-jobs-mcp,salmon_chaparral/domain-contact-tech-enricher,salmon_chaparral/shopify-store-intel,salmon_chaparral/seo-llms-auditor,salmon_chaparral/mobile-app-store-intel',
     standbyUrl:
@@ -88,6 +95,10 @@ export const VERIFIED_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
     ],
   },
 ];
+
+export function buildClaudeCodeAddCommand(server: VerifiedApifyServer): string {
+  return `claude mcp add --transport http ${server.slug} "${server.oauthUrl}"`;
+}
 
 export type McpConfigTarget = 'vscode' | 'cursor' | 'claude' | 'windsurf' | 'generic';
 export type TransportMode = 'oauth' | 'standby';

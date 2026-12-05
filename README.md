@@ -140,19 +140,42 @@ Inline suppression is supported via `mcp-guard-ignore MCP015` in `AGENTS.md`, `.
 
 ---
 
-## Live Verified Hosted Apify MCP Servers
+## Live Verified Hosted Apify MCP Servers ($0 Start Fee)
 
-Need production web-intelligence MCP servers that pass all 16 MCP Config Guard rules out of the box (Streamable HTTP + native OAuth, zero local binaries, zero hardcoded secrets)?
+Need production web-intelligence MCP servers that pass all 16 MCP Config Guard rules out of the box (Streamable HTTP + native OAuth 2.1, **$0 Actor start fee**, pay per result only, $5/mo free Apify credit, zero local binaries, zero hardcoded secrets)?
 
-Run `npx -y github:CraftCamp1/mcp-config-guard init` or browse the full directory hub at **[craftcamp1.github.io/apify-mcp-servers](https://craftcamp1.github.io/apify-mcp-servers/)** ([GitHub: CraftCamp1/apify-mcp-servers](https://github.com/CraftCamp1/apify-mcp-servers)):
+Run `npx -y github:CraftCamp1/mcp-config-guard init --target cursor --servers all-5` or browse **[craftcamp1.github.io/apify-mcp-servers](https://craftcamp1.github.io/apify-mcp-servers/)** ([GitHub](https://github.com/CraftCamp1/apify-mcp-servers)):
 
-| Server | Tools | Apify Store | Remote MCP Endpoint (OAuth / Bearer) |
+| Server | Pricing ($0 Start) | Tools | Hosted MCP Endpoint (OAuth 2.1) |
 | :--- | :--- | :--- | :--- |
-| **Multi-ATS Career Jobs MCP** | `extract_company_jobs`, `detect_company_ats`, `search_jobs_across_companies` | [apify.com/salmon_chaparral/ats-career-jobs-mcp](https://apify.com/salmon_chaparral/ats-career-jobs-mcp) | `https://mcp.apify.com/?tools=salmon_chaparral/ats-career-jobs-mcp` |
-| **Domain Contact & Tech Stack Enricher** | `enrich_domain`, `verify_email_hygiene`, `detect_tech_stack` | [apify.com/salmon_chaparral/domain-contact-tech-enricher](https://apify.com/salmon_chaparral/domain-contact-tech-enricher) | `https://mcp.apify.com/?tools=salmon_chaparral/domain-contact-tech-enricher` |
-| **Shopify Store Intel** | `profile_shopify_store`, `detect_shopify_apps`, `extract_shopify_products` | [apify.com/salmon_chaparral/shopify-store-intel](https://apify.com/salmon_chaparral/shopify-store-intel) | `https://mcp.apify.com/?tools=salmon_chaparral/shopify-store-intel` |
-| **Technical SEO & `llms.txt` AI Auditor** | `audit_page_seo`, `audit_ai_readiness`, `extract_sitemap_urls` | [apify.com/salmon_chaparral/seo-llms-auditor](https://apify.com/salmon_chaparral/seo-llms-auditor) | `https://mcp.apify.com/?tools=salmon_chaparral/seo-llms-auditor` |
-| **Mobile App Store Intel (iOS & Android)** | `search_mobile_apps`, `get_app_profile`, `get_app_reviews`, `get_app_store_charts` | [apify.com/salmon_chaparral/mobile-app-store-intel](https://apify.com/salmon_chaparral/mobile-app-store-intel) | `https://mcp.apify.com/?tools=salmon_chaparral/mobile-app-store-intel` |
+| **[ATS Jobs Scraper & API — Greenhouse, Lever, Ashby & MCP](https://apify.com/salmon_chaparral/ats-career-jobs-mcp)** | `$0 start` · from `$0.0008/job` | `extract_company_jobs`, `detect_company_ats`, `search_jobs_across_companies` | `https://mcp.apify.com/?tools=salmon_chaparral/ats-career-jobs-mcp` |
+| **[Domain Contact Scraper, Email Hygiene & Tech Stack (MCP)](https://apify.com/salmon_chaparral/domain-contact-tech-enricher)** | `$0 start` · from `$0.0012/domain` | `enrich_domain`, `verify_email_hygiene`, `detect_tech_stack` | `https://mcp.apify.com/?tools=salmon_chaparral/domain-contact-tech-enricher` |
+| **[Shopify Store Scraper: App Detector, Products & Emails (MCP)](https://apify.com/salmon_chaparral/shopify-store-intel)** | `$0 start` · from `$0.0015/store` | `profile_shopify_store`, `detect_shopify_apps`, `extract_shopify_products` | `https://mcp.apify.com/?tools=salmon_chaparral/shopify-store-intel` |
+| **[llms.txt & AI Crawler Checker: Technical SEO & GEO (MCP)](https://apify.com/salmon_chaparral/seo-llms-auditor)** | `$0 start` · from `$0.0018/page` | `audit_page_seo`, `audit_ai_readiness`, `extract_sitemap_urls` | `https://mcp.apify.com/?tools=salmon_chaparral/seo-llms-auditor` |
+| **[App Store & Google Play Scraper: Reviews, Charts & ASO (MCP)](https://apify.com/salmon_chaparral/mobile-app-store-intel)** | `$0 start` · from `$0.0006/app` | `search_mobile_apps`, `get_app_profile`, `get_app_reviews`, `get_app_store_charts` | `https://mcp.apify.com/?tools=salmon_chaparral/mobile-app-store-intel` |
+
+### Copy-Paste `$0`-Start Hosted MCP Presets (0 Warnings)
+
+**Claude Code (1-line native OAuth 2.1 — all 5 servers):**
+```bash
+claude mcp add --transport http craftcamp-apify-mcp \
+  "https://mcp.apify.com/?tools=salmon_chaparral/ats-career-jobs-mcp,salmon_chaparral/domain-contact-tech-enricher,salmon_chaparral/shopify-store-intel,salmon_chaparral/seo-llms-auditor,salmon_chaparral/mobile-app-store-intel"
+```
+
+**Cursor (`.cursor/mcp.json`) / Claude Desktop (`claude_desktop_config.json`) — native OAuth 2.1 (no API key needed):**
+```json
+{
+  "mcpServers": {
+    "ats-career-jobs-mcp": { "type": "http", "url": "https://mcp.apify.com/?tools=salmon_chaparral/ats-career-jobs-mcp", "timeout": 30000 },
+    "domain-contact-tech-enricher": { "type": "http", "url": "https://mcp.apify.com/?tools=salmon_chaparral/domain-contact-tech-enricher", "timeout": 30000 },
+    "shopify-store-intel": { "type": "http", "url": "https://mcp.apify.com/?tools=salmon_chaparral/shopify-store-intel", "timeout": 30000 },
+    "seo-llms-auditor": { "type": "http", "url": "https://mcp.apify.com/?tools=salmon_chaparral/seo-llms-auditor", "timeout": 30000 },
+    "mobile-app-store-intel": { "type": "http", "url": "https://mcp.apify.com/?tools=salmon_chaparral/mobile-app-store-intel", "timeout": 30000 }
+  }
+}
+```
+
+**VS Code (`.vscode/mcp.json`):** use `"servers"` as the top-level key, or run `npx -y github:CraftCamp1/mcp-config-guard init --target vscode --servers all-5`.
 
 ---
 

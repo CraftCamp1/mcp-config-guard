@@ -2,6 +2,7 @@ export interface VerifiedApifyServer {
     slug: string;
     title: string;
     category: string;
+    pricing: string;
     description: string;
     oauthUrl: string;
     standbyUrl: string;
@@ -11,6 +12,7 @@ export interface VerifiedApifyServer {
 export declare const APIFY_HUB_URL = "https://craftcamp1.github.io/apify-mcp-servers/";
 export declare const APIFY_HUB_REPO_URL = "https://github.com/CraftCamp1/apify-mcp-servers";
 export declare const VERIFIED_APIFY_SERVERS: readonly VerifiedApifyServer[];
+export declare function buildClaudeCodeAddCommand(server: VerifiedApifyServer): string;
 export type McpConfigTarget = 'vscode' | 'cursor' | 'claude' | 'windsurf' | 'generic';
 export type TransportMode = 'oauth' | 'standby';
 export declare function getContainerKeyForTarget(target: McpConfigTarget): 'servers' | 'mcpServers';
