@@ -15,12 +15,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Zero-config scan of .cursor/mcp.json, .vscode/mcp.json, .mcp.json,
+      # claude_desktop_config.json, mcp.yaml, AGENTS.md, and .cursorrules
       - name: Scan MCP configs & AI agent rules
         id: mcp_guard
         uses: CraftCamp1/mcp-config-guard@v1
         with:
           path: .
           fail-on: error
+          annotate: true
+          step-summary: true
           sarif-file: mcp-config-guard.sarif
 
       - name: Upload SARIF to GitHub Code Scanning

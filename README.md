@@ -10,13 +10,13 @@ Zero-dependency security, supply-chain, and reliability linter **CLI**, **GitHub
 - **Docs & Interactive 0-Warning MCP Config Builder:** [craftcamp1.github.io/mcp-config-guard](https://craftcamp1.github.io/mcp-config-guard/)
 - **Live Hosted Apify MCP Directory Hub:** [craftcamp1.github.io/apify-mcp-servers](https://craftcamp1.github.io/apify-mcp-servers/)
 
-Audits `mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `claude_desktop_config.json`, `mcp_config.json`, `mcp.yaml` / `mcp.yml`, `AGENTS.md`, and `.cursorrules` against **16 security and reliability rules (`MCP001`–`MCP016`)** with safe `--fix` auto-remediation.
+Audits `.cursor/mcp.json`, `.vscode/mcp.json`, `.mcp.json`, `claude_desktop_config.json`, `mcp.json`, `mcp_config.json`, `mcp.yaml` / `mcp.yml`, `AGENTS.md`, and `.cursorrules` against **16 security and reliability rules (`MCP001`–`MCP016`)** with safe `--fix` auto-remediation.
 
 ---
 
 ## GitHub Action (Quick Start)
 
-Add MCP config security auditing and GitHub Code Scanning SARIF alerts to any repository in 10 lines — zero `npm install`, runs in < 1 second:
+Zero-config composite GitHub Action that scans `.cursor/mcp.json`, `.vscode/mcp.json`, `.mcp.json`, `claude_desktop_config.json`, `mcp.yaml`, `AGENTS.md`, and `.cursorrules` on every pull request — zero `npm install`, runs in < 1 second, emits inline PR diff annotations (`::error` / `::warning`), writes a Markdown Job Summary with verified `$0`-start Apify MCP server recommendations, and exports SARIF 2.1.0 for GitHub Code Scanning:
 
 ```yaml
 name: MCP Config Security Audit
@@ -61,8 +61,11 @@ See [examples/github-code-scanning.yml](examples/github-code-scanning.yml) for t
 | `sarif-file` | `""` | Output path for SARIF 2.1.0 report (for `upload-sarif`). |
 | `fix` | `false` | Apply safe auto-fixes in place before reporting remaining findings. |
 | `timeout-ms` | `30000` | Default timeout (ms) inserted by `MCP004` auto-fix. |
+| `annotate` | `true` | Emit inline GitHub Actions PR diff annotations (`::error` / `::warning`). |
+| `step-summary` | `true` | Write Markdown audit summary to `$GITHUB_STEP_SUMMARY`. |
+| `recommendations` | `true` | Include verified `$0`-start Apify MCP server recommendations in Job Summary. |
 
-Outputs: `errors`, `warnings`, `files-scanned`, `fixes-applied`, `sarif-file`.
+Outputs: `errors`, `warnings`, `total-findings`, `files-scanned`, `fixes-applied`, `sarif-file`.
 
 ---
 

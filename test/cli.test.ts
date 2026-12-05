@@ -360,7 +360,7 @@ describe('CLI end-to-end execution (node dist/cli.js)', () => {
   it('supports rules, servers, --version, --help, and GitHub Action runner outputs', () => {
     const tmp = makeTempDir('mcp-guard-action-');
     try {
-      assert.equal(runCliProcess(['--version'], tmp).stdout.trim(), '1.0.0');
+      assert.equal(runCliProcess(['--version'], tmp).stdout.trim(), '1.1.0');
       assert.match(runCliProcess(['--help'], tmp).stdout, /mcp-config-guard/);
       assert.match(runCliProcess(['rules'], tmp).stdout, /MCP016/);
       const serversOut = runCliProcess(['servers'], tmp).stdout;
@@ -392,16 +392,59 @@ describe('CLI end-to-end execution (node dist/cli.js)', () => {
         assert.ok(readmeMd.includes(s.oauthUrl), `README.md missing ${s.oauthUrl}`);
       }
 
-      // Test GitHub Action entrypoint (src/action.ts) writing GITHUB_OUTPUT, GITHUB_STEP_SUMMARY, and SARIF
+      // Test GitHub Action entrypoint (src/action.ts) across all 4 PR MCP config targets
+      fs.mkdirSync(path.join(tmp, '.cursor'), { recursive: true });
+      fs.mkdirSync(path.join(tmp, '.vscode'), { recursive: true });
       fs.writeFileSync(
-        path.join(tmp, 'mcp.json'),
+        path.join(tmp, '.cursor', 'mcp.json'),
         JSON.stringify({
           mcpServers: {
-            s: { type: 'http', url: 'http://insecure.example.com/mcp' },
+            cursorBad: { type: 'http', url: 'http://insecure.example.com/mcp' },
           },
         }),
         'utf8'
       );
+      fs.writeFileSync(
+        path.join(tmp, '.vscode', 'mcp.json'),
+        JSON.stringify({
+          mcpServers: {
+            vscodeBad: {
+              type: 'http',
+              url: 'https://mcp.apify.com/?tools=salmon_chaparral/seo-llms-auditor',
+              timeout: 30000,
+            },
+          },
+        }),
+        'utf8'
+      );
+      fs.writeFileSync(
+        path.join(tmp, '.mcp.json'),
+        JSON.stringify({
+          mcpServers: {
+            claudeCodeClean: {
+              type: 'http',
+              url: 'https://mcp.apify.com/?tools=salmon_chaparral/ats-career-jobs-mcp',
+              timeout: 30000,
+            },
+          },
+        }),
+        'utf8'
+      );
+      fs.writeFileSync(
+        path.join(tmp, 'claude_desktop_config.json'),
+        JSON.stringify({
+          mcpServers: {
+            claudeDesktopBad: {
+              command: 'node',
+              args: ['server.js'],
+              timeout: 30000,
+              env: { GITHUB_TOKEN: FAKE_GH_TOKEN },
+            },
+          },
+        }),
+        'utf8'
+      );
+
       const ghOut = path.join(tmp, 'gh_output.txt');
       const ghSummary = path.join(tmp, 'gh_summary.md');
       const sarifPath = path.join(tmp, 'out.sarif');
@@ -413,6 +456,9 @@ describe('CLI end-to-end execution (node dist/cli.js)', () => {
           INPUT_PATH: '.',
           INPUT_FORMAT: 'text',
           INPUT_FAIL_ON: 'error',
+          INPUT_ANNOTATE: 'true',
+          INPUT_STEP_SUMMARY: 'true',
+          INPUT_RECOMMENDATIONS: 'true',
           INPUT_SARIF_FILE: sarifPath,
           GITHUB_OUTPUT: ghOut,
           GITHUB_STEP_SUMMARY: ghSummary,
@@ -423,11 +469,57 @@ describe('CLI end-to-end execution (node dist/cli.js)', () => {
       }
 
       const outText = fs.readFileSync(ghOut, 'utf8');
-      assert.match(outText, /errors=1/);
-      assert.match(outText, /warnings=1/);
-      assert.match(outText, /files-scanned=1/);
+      assert.match(outText, /errors=2/);
+      assert.match(outText, /warnings=2/);
+      assert.match(outText, /total-findings=4/);
+      assert.match(outText, /files-scanned=4/);
       assert.ok(fs.existsSync(sarifPath));
-      assert.match(fs.readFileSync(ghSummary, 'utf8'), /MCP008/);
+
+      const sarif = JSON.parse(fs.readFileSync(sarifPath, 'utf8')) as SarifLog;
+      assert.equal(sarif.version, '2.1.0');
+      assert.equal(sarif.runs[0].tool.driver.version, '1.1.0');
+      assert.equal(sarif.runs[0].results.length, 4);
+
+      const summaryMd = fs.readFileSync(ghSummary, 'utf8');
+      assert.match(summaryMd, /\.cursor\/mcp\.json/);
+      assert.match(summaryMd, /\.vscode\/mcp\.json/);
+      assert.match(summaryMd, /\.mcp\.json/);
+      assert.match(summaryMd, /claude_desktop_config\.json/);
+      assert.match(summaryMd, /MCP001/);
+      assert.match(summaryMd, /MCP008/);
+      assert.match(summaryMd, /MCP013/);
+      assert.match(summaryMd, /Verified \$0-Start Hosted Apify MCP Servers/);
+      for (const s of [
+        ...VERIFIED_APIFY_SERVERS.filter((x) => x.slug !== 'apify-mcp-all'),
+        ...STAGED_WAVE2_APIFY_SERVERS,
+      ]) {
+        assert.ok(summaryMd.includes(s.title), `Step summary missing buyer-first title: ${s.title}`);
+        assert.ok(summaryMd.includes(s.oauthUrl), `Step summary missing OAuth URL: ${s.oauthUrl}`);
+      }
+
+      // Verify dist/action.js subprocess emits inline PR annotations and respects opt-out flags
+      const actionDist = path.resolve(__dirname, '..', '..', 'dist', 'action.js');
+      const ghOut2 = path.join(tmp, 'gh_output2.txt');
+      const ghSummary2 = path.join(tmp, 'gh_summary2.md');
+      const subRes = spawnSync(process.execPath, [actionDist], {
+        cwd: tmp,
+        encoding: 'utf8',
+        env: {
+          ...process.env,
+          INPUT_PATH: '.',
+          INPUT_FAIL_ON: 'none',
+          INPUT_ANNOTATE: 'true',
+          INPUT_STEP_SUMMARY: 'true',
+          INPUT_RECOMMENDATIONS: 'false',
+          GITHUB_OUTPUT: ghOut2,
+          GITHUB_STEP_SUMMARY: ghSummary2,
+        },
+      });
+      assert.equal(subRes.status, 0, subRes.stderr);
+      assert.match(subRes.stdout, /::error file=\.cursor\/mcp\.json,.*title=MCP008/);
+      assert.match(subRes.stdout, /::error file=claude_desktop_config\.json,.*title=MCP001/);
+      assert.match(subRes.stdout, /::warning file=\.vscode\/mcp\.json,.*title=MCP013/);
+      assert.equal(fs.readFileSync(ghSummary2, 'utf8').includes('Verified $0-Start Hosted Apify MCP Servers'), false);
 
       // Direct applySafeFixes sanity check on YAML
       const yamlRes = applySafeFixes('/repo/mcp.yaml', 'mcpServers:\n  a:\n    command: npx\n    args: ["-y", "foo"]\n');

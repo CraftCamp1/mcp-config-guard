@@ -5,7 +5,7 @@ import { classifyFile } from './parsers';
 import { analyzeDocument } from './rules';
 import { AnalyzeOptions, ConfigKind, FileScanResult, ScanResult } from './types';
 
-export const TOOL_VERSION = '1.0.0';
+export const TOOL_VERSION = '1.1.0';
 
 export const DEFAULT_IGNORED_DIRS: ReadonlySet<string> = new Set([
   '.git',

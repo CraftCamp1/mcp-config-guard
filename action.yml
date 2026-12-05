@@ -1,5 +1,5 @@
 name: 'MCP Config Guard'
-description: 'Zero-dependency security and reliability linter for MCP configs (mcp.json, .cursor/mcp.json, .vscode/mcp.json, claude_desktop_config.json, mcp.yaml) and AI agent rules (AGENTS.md, .cursorrules). 16 rules + SARIF.'
+description: 'Zero-config security & reliability linter for MCP configs (.cursor/mcp.json, .vscode/mcp.json, .mcp.json, claude_desktop_config.json, mcp.yaml) and AI agent rules (AGENTS.md, .cursorrules). 16 rules, PR annotations, Step Summary & SARIF 2.1.0.'
 author: 'CraftCamp1'
 branding:
   icon: 'shield'
@@ -34,6 +34,18 @@ inputs:
     description: 'Default timeout in ms inserted by MCP004 auto-fix.'
     required: false
     default: '30000'
+  annotate:
+    description: 'Emit inline GitHub Actions PR workflow annotations (::error / ::warning) for findings (true or false).'
+    required: false
+    default: 'true'
+  step-summary:
+    description: 'Write Markdown audit summary to GITHUB_STEP_SUMMARY (true or false).'
+    required: false
+    default: 'true'
+  recommendations:
+    description: 'Include verified $0-start hosted Apify MCP server recommendations in the step summary (true or false).'
+    required: false
+    default: 'true'
 
 outputs:
   errors:
@@ -42,6 +54,9 @@ outputs:
   warnings:
     description: 'Total number of warning findings.'
     value: ${{ steps.scan.outputs.warnings }}
+  total-findings:
+    description: 'Total number of findings across all severities.'
+    value: ${{ steps.scan.outputs.total-findings }}
   files-scanned:
     description: 'Number of MCP / AI agent config files scanned.'
     value: ${{ steps.scan.outputs.files-scanned }}
@@ -66,4 +81,7 @@ runs:
         INPUT_SARIF_FILE: ${{ inputs.sarif-file }}
         INPUT_FIX: ${{ inputs.fix }}
         INPUT_TIMEOUT_MS: ${{ inputs.timeout-ms }}
+        INPUT_ANNOTATE: ${{ inputs.annotate }}
+        INPUT_STEP_SUMMARY: ${{ inputs.step-summary }}
+        INPUT_RECOMMENDATIONS: ${{ inputs.recommendations }}
       run: node "${{ github.action_path }}/dist/action.js"
