@@ -608,4 +608,18 @@ describe('CLI end-to-end execution (node dist/cli.js)', () => {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
   });
+
+  it('ships action-types.yml at repository root matching action.yml inputs and integer outputs', () => {
+    const repoRoot = path.resolve(__dirname, '..', '..');
+    const typesPath = path.join(repoRoot, 'action-types.yml');
+    assert.ok(fs.existsSync(typesPath), 'action-types.yml must exist at repository root');
+    const raw = fs.readFileSync(typesPath, 'utf8');
+    for (const key of ['path:', 'format:', 'fail-on:', 'disable-rules:', 'sarif-file:', 'fix:', 'timeout-ms:', 'annotate:', 'step-summary:', 'recommendations:']) {
+      assert.ok(raw.includes(`  ${key}`), `action-types.yml missing input ${key}`);
+    }
+    for (const outKey of ['errors', 'warnings', 'total-findings', 'files-scanned', 'fixes-applied']) {
+      assert.match(raw, new RegExp(`  ${outKey}:\\r?\\n    type: integer`), `action-types.yml output ${outKey} must be integer`);
+    }
+    assert.match(raw, /outputs:[\s\S]*  sarif-file:\r?\n    type: string/);
+  });
 });
