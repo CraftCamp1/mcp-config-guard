@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "insecure-remote": {
+      "type": "http",
+      "url": "http://api.example.com/mcp?api_key=demo_query_secret_123",
+      "headers": {
+        "Authorization": "Bearer hardcoded_demo_token_123456"
+      }
+    },
+    "unpinned-local": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/"],
+      "env": {
+        "API_KEY": "plaintext-demo-secret-value",
+        "NODE_TLS_REJECT_UNAUTHORIZED": "0"
+      }
+    }
+  }
+}

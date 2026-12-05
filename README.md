@@ -1,0 +1,166 @@
+# MCP Config Guard
+
+[![CI](https://github.com/CraftCamp1/mcp-config-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/CraftCamp1/mcp-config-guard/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/CraftCamp1/mcp-config-guard)](https://github.com/CraftCamp1/mcp-config-guard/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](package.json)
+
+Zero-dependency security, supply-chain, and reliability linter **CLI**, **GitHub Action** (with SARIF 2.1.0 for GitHub Code Scanning), and **VS Code / Cursor extension** for Model Context Protocol (MCP) configs and AI agent rules (`AGENTS.md`, `.cursorrules`, `.cursor/rules/*.mdc`).
+
+Audits `mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `claude_desktop_config.json`, `mcp_config.json`, `mcp.yaml` / `mcp.yml`, `AGENTS.md`, and `.cursorrules` against **16 security and reliability rules (`MCP001`–`MCP016`)** with safe `--fix` auto-remediation.
+
+---
+
+## GitHub Action (Quick Start)
+
+Add MCP config security auditing and GitHub Code Scanning SARIF alerts to any repository in 10 lines — zero `npm install`, runs in < 1 second:
+
+```yaml
+name: MCP Config Security Audit
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  mcp-config-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Scan MCP configs & AI agent rules
+        uses: CraftCamp1/mcp-config-guard@v1
+        with:
+          path: .
+          fail-on: error
+          sarif-file: mcp-config-guard.sarif
+
+      - name: Upload SARIF to GitHub Code Scanning
+        if: always() && hashFiles('mcp-config-guard.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: mcp-config-guard.sarif
+          category: mcp-config-guard
+```
+
+See [examples/github-code-scanning.yml](examples/github-code-scanning.yml) for the complete workflow.
+
+### Action Inputs & Outputs
+
+| Input | Default | Description |
+| :--- | :--- | :--- |
+| `path` | `.` | File or directory path(s) to scan (newline-separated for multiple). |
+| `format` | `text` | Console output format: `text`, `json`, or `sarif`. |
+| `fail-on` | `error` | Minimum severity that fails the job: `error`, `warning`, or `none`. |
+| `disable-rules` | `""` | Comma-separated rule IDs to skip (e.g. `MCP004,MCP011`). |
+| `sarif-file` | `""` | Output path for SARIF 2.1.0 report (for `upload-sarif`). |
+| `fix` | `false` | Apply safe auto-fixes in place before reporting remaining findings. |
+| `timeout-ms` | `30000` | Default timeout (ms) inserted by `MCP004` auto-fix. |
+
+Outputs: `errors`, `warnings`, `files-scanned`, `fixes-applied`, `sarif-file`.
+
+---
+
+## CLI Usage
+
+Requires Node.js >= 18 (zero external runtime dependencies).
+
+```bash
+# Run directly with npx from GitHub (no install)
+npx -y github:CraftCamp1/mcp-config-guard .
+
+# Scan a specific path with JSON or SARIF 2.1.0 output
+npx -y github:CraftCamp1/mcp-config-guard .cursor/mcp.json --format json
+npx -y github:CraftCamp1/mcp-config-guard . --format sarif --output mcp-guard.sarif
+
+# Fail on warnings too (strict CI gate)
+npx -y github:CraftCamp1/mcp-config-guard . --fail-on warning
+
+# Auto-fix safe issues (hardcoded secrets -> ${env:VAR}, unpinned npx, missing timeouts, etc.)
+npx -y github:CraftCamp1/mcp-config-guard . --fix
+
+# Scaffold a clean, 0-warning MCP config wired to live hosted Apify MCP servers
+npx -y github:CraftCamp1/mcp-config-guard init --target cursor
+npx -y github:CraftCamp1/mcp-config-guard init --target vscode --servers all-5
+npx -y github:CraftCamp1/mcp-config-guard init --target claude --servers ats-career-jobs-mcp,seo-llms-auditor
+
+# List all 16 rules or live verified Apify MCP servers
+npx -y github:CraftCamp1/mcp-config-guard rules
+npx -y github:CraftCamp1/mcp-config-guard servers
+```
+
+From a local clone:
+
+```bash
+node dist/cli.js [path] [--format text|json|sarif] [--fail-on error|warning|none] [--fix]
+node dist/cli.js init [--target cursor|vscode|claude|windsurf|generic] [--servers all|all-5|<slugs>]
+```
+
+---
+
+## VS Code / Cursor / Windsurf Extension (VSIX)
+
+Prefer real-time inline squiggles, 1-click Quick Fixes, and a sidebar TreeView inside your editor? Download **`mcp-config-guard-1.0.0.vsix`** directly from the [GitHub Releases page](https://github.com/CraftCamp1/mcp-config-guard/releases) and install with:
+
+```bash
+code --install-extension mcp-config-guard-1.0.0.vsix
+# or in Cursor:
+cursor --install-extension mcp-config-guard-1.0.0.vsix
+```
+
+---
+
+## 16 Built-in Rules
+
+| Rule | Severity | Category | What It Catches | `--fix` |
+| :--- | :--- | :--- | :--- | :--- |
+| `MCP001` | Error | Security | Hardcoded API keys, PATs, Bearer tokens, and secrets in `env`, `headers`, `args`, `AGENTS.md`, or `.cursorrules` | Replaces with `${env:<VAR>}` |
+| `MCP002` | Warning | Supply Chain | Unpinned `npx -y`, `bunx`, `pnpx`, or `uvx` package execution (including scoped `@org/pkg`) | Pins version |
+| `MCP003` | Error | Security | Shell wrappers (`sh`/`bash`/`cmd`/`powershell -c`) and shell metacharacters (`;`, `&&`, `\|`, `$()`) | Manual |
+| `MCP004` | Warning | Reliability | Missing `timeout` / `requestTimeout` / `startup_timeout_ms` on MCP servers | Inserts `"timeout": 30000` |
+| `MCP005` | Error | Reliability | Duplicate server names silently overwritten by JSON/YAML loaders | Renames duplicate (`<name>-2`) |
+| `MCP006` | Error | Syntax | Invalid JSON/YAML syntax, trailing commas in strict JSON, tab indentation, or malformed containers | Strips trailing commas |
+| `MCP007` | Warning | Reliability | Broken env refs (`${}`, unclosed `${env:X`, `process.env.X`, bare `$VAR`, bare `${VAR}` in `.vscode/mcp.json`) | Normalizes to `${env:VAR}` |
+| `MCP008` | Error | Security | Plaintext `http://` remote MCP endpoints outside `localhost` / `127.0.0.1` | Upgrades to `https://` |
+| `MCP009` | Error | Security | Credentials or tokens embedded in URL query params (`?api_key=`, `?token=`) or `user:pass@` userinfo | Strips URL credentials |
+| `MCP010` | Warning | Security | Overly broad filesystem paths (`/`, `C:\`, `~`, `../..`) passed to MCP servers | Restricts to `${workspaceFolder}` |
+| `MCP011` | Warning | Reliability | Hardcoded personal paths (`/Users/alice/...`, `/home/bob/...`, `C:\Users\...`) that break teammates & CI | Replaces with `${workspaceFolder}` |
+| `MCP012` | Error | Reliability | Missing transport (neither `command` nor `url`/`serverUrl`) or ambiguous dual transport | Manual |
+| `MCP013` | Warning | Compatibility | Wrong top-level key (`"mcpServers"` in `.vscode/mcp.json`, or `"servers"` in Cursor / Claude / Windsurf) | Renames container key |
+| `MCP014` | Error | Security | Disabled TLS verification (`NODE_TLS_REJECT_UNAUTHORIZED=0`, `SSL_VERIFY=false`, `--insecure`, `-k`) | Restores TLS env vars |
+| `MCP015` | Error | Agent Safety | Dangerous auto-approve, sandbox bypass, `--dangerously-skip-permissions`, `rm -rf /`, or `curl \| bash` in `AGENTS.md` / `.cursorrules` | Replaces auto-approve with guardrail |
+| `MCP016` | Warning | Agent Safety | Invisible Unicode bidirectional/zero-width chars (Trojan Source), prompt injection, and secret exfiltration | Strips invisible Unicode chars |
+
+Inline suppression is supported via `mcp-guard-ignore MCP015` in `AGENTS.md`, `.cursorrules`, YAML, and JSONC comments.
+
+---
+
+## Live Verified Hosted Apify MCP Servers
+
+Need production web-intelligence MCP servers that pass all 16 MCP Config Guard rules out of the box (Streamable HTTP + native OAuth, zero local binaries, zero hardcoded secrets)?
+
+Run `npx -y github:CraftCamp1/mcp-config-guard init` or browse the full directory hub at **[craftcamp1.github.io/apify-mcp-servers](https://craftcamp1.github.io/apify-mcp-servers/)** ([GitHub: CraftCamp1/apify-mcp-servers](https://github.com/CraftCamp1/apify-mcp-servers)):
+
+| Server | Tools | Apify Store | Remote MCP Endpoint (OAuth / Bearer) |
+| :--- | :--- | :--- | :--- |
+| **Multi-ATS Career Jobs MCP** | `extract_company_jobs`, `detect_company_ats`, `search_jobs_across_companies` | [apify.com/salmon_chaparral/ats-career-jobs-mcp](https://apify.com/salmon_chaparral/ats-career-jobs-mcp) | `https://mcp.apify.com/?tools=salmon_chaparral/ats-career-jobs-mcp` |
+| **Domain Contact & Tech Stack Enricher** | `enrich_domain`, `verify_email_hygiene`, `detect_tech_stack` | [apify.com/salmon_chaparral/domain-contact-tech-enricher](https://apify.com/salmon_chaparral/domain-contact-tech-enricher) | `https://mcp.apify.com/?tools=salmon_chaparral/domain-contact-tech-enricher` |
+| **Shopify Store Intel** | `profile_shopify_store`, `detect_shopify_apps`, `extract_shopify_products` | [apify.com/salmon_chaparral/shopify-store-intel](https://apify.com/salmon_chaparral/shopify-store-intel) | `https://mcp.apify.com/?tools=salmon_chaparral/shopify-store-intel` |
+| **Technical SEO & `llms.txt` AI Auditor** | `audit_page_seo`, `audit_ai_readiness`, `extract_sitemap_urls` | [apify.com/salmon_chaparral/seo-llms-auditor](https://apify.com/salmon_chaparral/seo-llms-auditor) | `https://mcp.apify.com/?tools=salmon_chaparral/seo-llms-auditor` |
+| **Mobile App Store Intel (iOS & Android)** | `search_mobile_apps`, `get_app_profile`, `get_app_reviews`, `get_app_store_charts` | [apify.com/salmon_chaparral/mobile-app-store-intel](https://apify.com/salmon_chaparral/mobile-app-store-intel) | `https://mcp.apify.com/?tools=salmon_chaparral/mobile-app-store-intel` |
+
+---
+
+## Development
+
+```bash
+npm ci
+npm run build
+npm test
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE).

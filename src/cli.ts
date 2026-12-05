@@ -1,0 +1,286 @@
+#!/usr/bin/env node
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import {
+  APIFY_HUB_URL,
+  McpConfigTarget,
+  TransportMode,
+  VERIFIED_APIFY_SERVERS,
+} from './catalog';
+import { formatScanResult, formatSarif } from './formatters';
+import { scaffoldMcpConfig } from './init';
+import { RULE_CATALOG } from './rules';
+import { TOOL_VERSION, scanTargets } from './scanner';
+import { FailOnLevel, OutputFormat, ScanSummary } from './types';
+
+export interface CliIo {
+  stdout: (text: string) => void;
+  stderr: (text: string) => void;
+  cwd: string;
+}
+
+export function computeExitCode(summary: ScanSummary, failOn: FailOnLevel): number {
+  if (failOn === 'none') return 0;
+  if (failOn === 'warning') {
+    return summary.errors > 0 || summary.warnings > 0 ? 1 : 0;
+  }
+  return summary.errors > 0 ? 1 : 0;
+}
+
+function getHelpText(): string {
+  return [
+    `mcp-config-guard v${TOOL_VERSION}`,
+    'Zero-dependency security & reliability linter for MCP configs and AI agent rules (16 rules: MCP001-MCP016).',
+    '',
+    'USAGE',
+    '  mcp-config-guard [paths...] [options]',
+    '  mcp-config-guard init [options]',
+    '  mcp-config-guard rules',
+    '  mcp-config-guard servers',
+    '',
+    'SCAN OPTIONS',
+    '  --format <text|json|sarif>   Output format (default: text)',
+    '  --fail-on <error|warning|none> Exit code 1 threshold (default: error)',
+    '  --fix                        Auto-fix safe issues in place and re-scan',
+    '  -o, --output <file>          Write primary output to file instead of stdout',
+    '  --sarif-out <file>           Also write SARIF 2.1.0 report to file',
+    '  --disable <MCP004,MCP011>    Comma-separated rule IDs to disable',
+    '  --timeout-ms <ms>            Default timeout for MCP004 auto-fix (default: 30000)',
+    '  -q, --quiet                  Suppress status messages when using -o',
+    '',
+    'INIT OPTIONS (scaffold clean 0-warning MCP config with live Apify MCP servers)',
+    '  --target <cursor|vscode|claude|windsurf|generic>  Client config format (default: cursor)',
+    '  --servers <slugs|all|all-5>  Server slugs, "all" (bundle), or "all-5" (default: all)',
+    '  --transport <oauth|standby>  Remote transport mode (default: oauth)',
+    '  -o, --output <file>          Custom destination path',
+    '  --force                      Overwrite existing file instead of merging',
+    '',
+    'GENERAL',
+    '  -v, --version                Print version',
+    '  -h, --help                   Show this help',
+    '',
+    `Live Verified Apify MCP Servers Directory: ${APIFY_HUB_URL}`,
+    '',
+  ].join('\n');
+}
+
+function formatRulesTable(): string {
+  const lines = ['ID      SEVERITY  CATEGORY       TITLE'];
+  lines.push('------  --------  -------------  --------------------------------------------------');
+  for (const r of RULE_CATALOG) {
+    lines.push(
+      `${r.id.padEnd(6)}  ${r.defaultSeverity.padEnd(8)}  ${r.category.padEnd(13)}  ${r.title}`
+    );
+  }
+  return lines.join('\n') + '\n';
+}
+
+function formatServersTable(): string {
+  const lines = [
+    'Live Verified Hosted Apify MCP Servers (Streamable HTTP OAuth / Bearer):',
+    `Directory Hub: ${APIFY_HUB_URL}`,
+    '',
+  ];
+  for (const s of VERIFIED_APIFY_SERVERS) {
+    lines.push(`- ${s.slug} (${s.title})`);
+    lines.push(`  OAuth Endpoint: ${s.oauthUrl}`);
+    lines.push(`  Store / Docs:   ${s.storeUrl}`);
+    lines.push(`  Tools:          ${s.tools.join(', ')}`);
+  }
+  return lines.join('\n') + '\n';
+}
+
+function requireValue(argv: readonly string[], idx: number, flag: string): string {
+  if (idx + 1 >= argv.length) {
+    throw new Error(`Missing value for ${flag}`);
+  }
+  return argv[idx + 1];
+}
+
+export function runCli(
+  argv: readonly string[],
+  io: CliIo = {
+    stdout: (s) => process.stdout.write(s),
+    stderr: (s) => process.stderr.write(s),
+    cwd: process.cwd(),
+  }
+): number {
+  try {
+    if (argv.includes('-h') || argv.includes('--help')) {
+      io.stdout(getHelpText());
+      return 0;
+    }
+    if (argv.includes('-v') || argv.includes('--version')) {
+      io.stdout(`${TOOL_VERSION}\n`);
+      return 0;
+    }
+
+    const first = argv[0];
+    if (first === 'rules') {
+      io.stdout(formatRulesTable());
+      return 0;
+    }
+    if (first === 'servers') {
+      io.stdout(formatServersTable());
+      return 0;
+    }
+    if (first === 'init') {
+      return runInitCommand(argv.slice(1), io);
+    }
+
+    const scanArgs = first === 'scan' ? argv.slice(1) : argv;
+    return runScanCommand(scanArgs, io);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    io.stderr(`Error: ${message}\n`);
+    return 2;
+  }
+}
+
+function runInitCommand(argv: readonly string[], io: CliIo): number {
+  let target: McpConfigTarget = 'cursor';
+  let transport: TransportMode = 'oauth';
+  let servers: string[] | undefined;
+  let outputPath: string | undefined;
+  let timeoutMs = 30000;
+  let force = false;
+
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === '--target') {
+      target = requireValue(argv, i++, arg) as McpConfigTarget;
+    } else if (arg === '--transport') {
+      transport = requireValue(argv, i++, arg) as TransportMode;
+    } else if (arg === '--servers') {
+      servers = requireValue(argv, i++, arg)
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+    } else if (arg === '-o' || arg === '--output') {
+      outputPath = requireValue(argv, i++, arg);
+    } else if (arg === '--timeout-ms') {
+      timeoutMs = Number(requireValue(argv, i++, arg));
+      if (!Number.isFinite(timeoutMs) || timeoutMs < 1000) {
+        throw new Error('Invalid --timeout-ms value (must be >= 1000).');
+      }
+    } else if (arg === '--force') {
+      force = true;
+    } else if (arg.startsWith('-')) {
+      throw new Error(`Unknown option for init: ${arg}`);
+    } else if (!outputPath) {
+      outputPath = arg;
+    } else {
+      throw new Error(`Unexpected positional argument for init: ${arg}`);
+    }
+  }
+
+  const res = scaffoldMcpConfig({
+    cwd: io.cwd,
+    target,
+    transport,
+    servers,
+    outputPath,
+    timeoutMs,
+    force,
+  });
+
+  io.stdout(
+    [
+      `Scaffolded clean MCP config: ${res.relativePath}`,
+      `  Target:    ${res.target}`,
+      `  Transport: ${res.transport}`,
+      `  Servers:   ${res.serversAdded.join(', ')}`,
+      `  Audit:     ${res.findingsCount} finding(s) (PASS)`,
+      `  Directory: ${APIFY_HUB_URL}`,
+      '',
+    ].join('\n')
+  );
+  return 0;
+}
+
+function runScanCommand(argv: readonly string[], io: CliIo): number {
+  let format: OutputFormat = 'text';
+  let failOn: FailOnLevel = 'error';
+  let fix = false;
+  let quiet = false;
+  let outputPath: string | undefined;
+  let sarifOutPath: string | undefined;
+  let timeoutMs = 30000;
+  const disabledRules = new Set<string>();
+  const targets: string[] = [];
+
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === '--format') {
+      const val = requireValue(argv, i++, arg);
+      if (val !== 'text' && val !== 'json' && val !== 'sarif') {
+        throw new Error(`Invalid --format "${val}". Expected text, json, or sarif.`);
+      }
+      format = val;
+    } else if (arg === '--fail-on') {
+      const val = requireValue(argv, i++, arg);
+      if (val !== 'error' && val !== 'warning' && val !== 'none') {
+        throw new Error(`Invalid --fail-on "${val}". Expected error, warning, or none.`);
+      }
+      failOn = val;
+    } else if (arg === '--fix') {
+      fix = true;
+    } else if (arg === '-q' || arg === '--quiet') {
+      quiet = true;
+    } else if (arg === '-o' || arg === '--output') {
+      outputPath = requireValue(argv, i++, arg);
+    } else if (arg === '--sarif-out') {
+      sarifOutPath = requireValue(argv, i++, arg);
+    } else if (arg === '--disable') {
+      const raw = requireValue(argv, i++, arg);
+      for (const id of raw.split(',')) {
+        const clean = id.trim().toUpperCase();
+        if (clean) disabledRules.add(clean);
+      }
+    } else if (arg === '--timeout-ms') {
+      timeoutMs = Number(requireValue(argv, i++, arg));
+      if (!Number.isFinite(timeoutMs) || timeoutMs < 1000) {
+        throw new Error('Invalid --timeout-ms value (must be >= 1000).');
+      }
+    } else if (arg.startsWith('-')) {
+      throw new Error(`Unknown option: ${arg}`);
+    } else {
+      targets.push(arg);
+    }
+  }
+
+  const result = scanTargets(targets, {
+    cwd: io.cwd,
+    fix,
+    disabledRules,
+    defaultTimeoutMs: timeoutMs,
+  });
+
+  const formatted = formatScanResult(result, format);
+
+  if (outputPath) {
+    const absOut = path.resolve(io.cwd, outputPath);
+    fs.mkdirSync(path.dirname(absOut), { recursive: true });
+    fs.writeFileSync(absOut, formatted, 'utf8');
+    if (!quiet) {
+      io.stderr(`Wrote ${format} report to ${outputPath}\n`);
+    }
+  } else {
+    io.stdout(formatted);
+  }
+
+  if (sarifOutPath) {
+    const absSarif = path.resolve(io.cwd, sarifOutPath);
+    fs.mkdirSync(path.dirname(absSarif), { recursive: true });
+    fs.writeFileSync(absSarif, formatSarif(result), 'utf8');
+    if (!quiet) {
+      io.stderr(`Wrote SARIF report to ${sarifOutPath}\n`);
+    }
+  }
+
+  return computeExitCode(result.summary, failOn);
+}
+
+if (require.main === module) {
+  process.exitCode = runCli(process.argv.slice(2));
+}

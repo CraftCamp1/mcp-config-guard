@@ -1,0 +1,55 @@
+{
+  "name": "mcp-config-guard",
+  "version": "1.0.0",
+  "description": "Zero-dependency security and reliability linter CLI & GitHub Action for MCP configs (mcp.json, .cursor/mcp.json, .vscode/mcp.json, claude_desktop_config.json, mcp.yaml) and AI agent rules (AGENTS.md, .cursorrules). 16 rules (MCP001-MCP016), auto-fix, SARIF 2.1.0 for GitHub Code Scanning, and secure Apify MCP scaffolding.",
+  "license": "MIT",
+  "author": "CraftCamp1",
+  "homepage": "https://github.com/CraftCamp1/mcp-config-guard",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/CraftCamp1/mcp-config-guard.git"
+  },
+  "bugs": {
+    "url": "https://github.com/CraftCamp1/mcp-config-guard/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "security",
+    "linter",
+    "sarif",
+    "github-action",
+    "cursor",
+    "claude",
+    "vscode",
+    "windsurf",
+    "agents-md",
+    "cursorrules",
+    "apify"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "mcp-config-guard": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "action.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "build:test": "tsc -p tsconfig.test.json",
+    "test": "npm run build && npm run build:test && node --test dist-test/test/*.test.js",
+    "verify:dist": "npm run build && git diff --exit-code dist"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.3"
+  }
+}

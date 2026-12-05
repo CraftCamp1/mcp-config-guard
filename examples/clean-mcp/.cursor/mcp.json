@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "apify-mcp-all": {
+      "type": "http",
+      "url": "https://mcp.apify.com/?tools=salmon_chaparral/ats-career-jobs-mcp,salmon_chaparral/domain-contact-tech-enricher,salmon_chaparral/shopify-store-intel,salmon_chaparral/seo-llms-auditor,salmon_chaparral/mobile-app-store-intel",
+      "timeout": 30000
+    }
+  }
+}

@@ -1,0 +1,31 @@
+name: MCP Config Security Audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  mcp-config-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Scan MCP configs & AI agent rules
+        id: mcp_guard
+        uses: CraftCamp1/mcp-config-guard@v1
+        with:
+          path: .
+          fail-on: error
+          sarif-file: mcp-config-guard.sarif
+
+      - name: Upload SARIF to GitHub Code Scanning
+        if: always() && hashFiles('mcp-config-guard.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: mcp-config-guard.sarif
+          category: mcp-config-guard
