@@ -7,6 +7,9 @@
 
 Zero-dependency security, supply-chain, and reliability linter **CLI**, **GitHub Action** (with SARIF 2.1.0 for GitHub Code Scanning), and **VS Code / Cursor extension** for Model Context Protocol (MCP) configs and AI agent rules (`AGENTS.md`, `.cursorrules`, `.cursor/rules/*.mdc`).
 
+- **Docs & Interactive 0-Warning MCP Config Builder:** [craftcamp1.github.io/mcp-config-guard](https://craftcamp1.github.io/mcp-config-guard/)
+- **Live Hosted Apify MCP Directory Hub:** [craftcamp1.github.io/apify-mcp-servers](https://craftcamp1.github.io/apify-mcp-servers/)
+
 Audits `mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`, `claude_desktop_config.json`, `mcp_config.json`, `mcp.yaml` / `mcp.yml`, `AGENTS.md`, and `.cursorrules` against **16 security and reliability rules (`MCP001`–`MCP016`)** with safe `--fix` auto-remediation.
 
 ---

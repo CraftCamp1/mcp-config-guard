@@ -1,0 +1,28 @@
+# MCP Config Guard
+
+> Zero-dependency security, supply-chain, and reliability linter CLI, GitHub Action (SARIF 2.1.0), and VS Code/Cursor extension for Model Context Protocol (MCP) configs and AI agent rules (MCP001-MCP016).
+
+## Quick Links
+- Documentation & Interactive Config Builder: https://craftcamp1.github.io/mcp-config-guard/
+- GitHub Repository: https://github.com/CraftCamp1/mcp-config-guard
+- VSIX Release (v1.0.0): https://github.com/CraftCamp1/mcp-config-guard/releases/tag/v1.0.0
+- Hosted Apify MCP Directory Hub: https://craftcamp1.github.io/apify-mcp-servers/
+- Hosted Apify MCP Full Tool Schemas: https://craftcamp1.github.io/apify-mcp-servers/llms-full.txt
+
+## CLI Commands
+- Scan workspace: `npx -y github:CraftCamp1/mcp-config-guard .`
+- Auto-fix safe findings: `npx -y github:CraftCamp1/mcp-config-guard . --fix`
+- SARIF 2.1.0 report: `npx -y github:CraftCamp1/mcp-config-guard . --format sarif --output mcp-guard.sarif`
+- Generate 0-warning MCP config: `npx -y github:CraftCamp1/mcp-config-guard init --target cursor --servers all-5`
+
+## Live Verified Hosted Apify MCP Servers (OAuth 2.1 Streamable HTTP)
+1. Multi-ATS Career-Site Job Extractor & MCP Server: https://apify.com/salmon_chaparral/ats-career-jobs-mcp
+   Endpoint: https://mcp.apify.com/?tools=salmon_chaparral/ats-career-jobs-mcp
+2. Website Contact, DNS Hygiene & Tech-Stack Enricher (MCP): https://apify.com/salmon_chaparral/domain-contact-tech-enricher
+   Endpoint: https://mcp.apify.com/?tools=salmon_chaparral/domain-contact-tech-enricher
+3. Shopify Store Intel, App Stack & Catalog Enricher (MCP): https://apify.com/salmon_chaparral/shopify-store-intel
+   Endpoint: https://mcp.apify.com/?tools=salmon_chaparral/shopify-store-intel
+4. Technical SEO, Sitemap & llms.txt AI Auditor (MCP): https://apify.com/salmon_chaparral/seo-llms-auditor
+   Endpoint: https://mcp.apify.com/?tools=salmon_chaparral/seo-llms-auditor
+5. App Store & Google Play Intel, Charts & Reviews (MCP): https://apify.com/salmon_chaparral/mobile-app-store-intel
+   Endpoint: https://mcp.apify.com/?tools=salmon_chaparral/mobile-app-store-intel

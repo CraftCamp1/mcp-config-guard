@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCP Config Guard — Security Linter, SARIF GitHub Action &amp; Verified MCP Setup</title>
+  <meta name="description" content="Zero-dependency MCP config linter CLI, GitHub Action (SARIF 2.1.0), and VS Code/Cursor extension with 16 rules (MCP001-MCP016) and 1-command Apify MCP setup." />
+  <link rel="canonical" href="https://craftcamp1.github.io/mcp-config-guard/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="MCP Config Guard by CraftCamp1" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:title" content="MCP Config Guard — Security Linter &amp; Verified MCP Setup" />
+  <meta property="og:description" content="Audit mcp.json, .cursor/mcp.json, .vscode/mcp.json, claude_desktop_config.json, AGENTS.md, and .cursorrules against 16 security &amp; reliability rules (MCP001-MCP016) with --fix and SARIF 2.1.0." />
+  <meta property="og:url" content="https://craftcamp1.github.io/mcp-config-guard/" />
+  <meta property="og:image" content="https://craftcamp1.github.io/apify-mcp-servers/og-card.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MCP Config Guard — Security Linter &amp; Verified MCP Setup" />
+  <meta name="twitter:description" content="Zero-dependency MCP config security linter CLI, SARIF 2.1.0 GitHub Action, VSIX extension, and 1-command verified remote MCP scaffolding." />
+  <meta name="twitter:image" content="https://craftcamp1.github.io/apify-mcp-servers/og-card.png" />
+  <link rel="stylesheet" href="./style.css" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "MCP Config Guard",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Windows, macOS, Linux, GitHub Actions, VS Code, Cursor",
+      "softwareVersion": "1.0.0",
+      "url": "https://craftcamp1.github.io/mcp-config-guard/",
+      "downloadUrl": "https://github.com/CraftCamp1/mcp-config-guard/releases/tag/v1.0.0",
+      "codeRepository": "https://github.com/CraftCamp1/mcp-config-guard",
+      "license": "https://opensource.org/licenses/MIT",
+      "description": "Zero-dependency security and reliability linter CLI, GitHub Action (SARIF 2.1.0), and VS Code/Cursor extension for Model Context Protocol configs and AI agent rules (MCP001-MCP016).",
+      "author": {
+        "@type": "Organization",
+        "name": "CraftCamp1",
+        "url": "https://github.com/CraftCamp1"
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD",
+        "availability": "https://schema.org/InStock"
+      }
+    },
+    {
+      "@type": "ItemList",
+      "name": "Verified Remote Streamable HTTP Apify MCP Servers (5 Live)",
+      "numberOfItems": 5,
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Multi-ATS Career-Site Job Extractor & MCP Server",
+          "url": "https://apify.com/salmon_chaparral/ats-career-jobs-mcp"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Website Contact, DNS Hygiene & Tech-Stack Enricher (MCP)",
+          "url": "https://apify.com/salmon_chaparral/domain-contact-tech-enricher"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Shopify Store Intel, App Stack & Catalog Enricher (MCP)",
+          "url": "https://apify.com/salmon_chaparral/shopify-store-intel"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Technical SEO, Sitemap & llms.txt AI Auditor (MCP)",
+          "url": "https://apify.com/salmon_chaparral/seo-llms-auditor"
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "name": "App Store & Google Play Intel, Charts & Reviews (MCP)",
+          "url": "https://apify.com/salmon_chaparral/mobile-app-store-intel"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Which MCP config and AI agent rule files does MCP Config Guard lint?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It audits mcp.json, .cursor/mcp.json, .vscode/mcp.json, claude_desktop_config.json, mcp_config.json, mcp.yaml/mcp.yml, AGENTS.md, .cursorrules, and .cursor/rules/*.mdc against 16 built-in rules (MCP001-MCP016)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does MCP Config Guard require any npm dependencies or external API calls?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It runs 100% locally on Node.js 18+ with zero external runtime dependencies, making it safe for CI/CD pipelines and GitHub Code Scanning SARIF 2.1.0 uploads."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I generate a 0-warning MCP config wired to hosted Apify MCP servers?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Run npx -y github:CraftCamp1/mcp-config-guard init --target cursor --servers all-5 (or use the interactive builder on this page). Generated configs pass all 16 security and reliability rules out of the box using Streamable HTTP and OAuth 2.1."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <div class="eyebrow">MIT Open Source · Zero Runtime Dependencies · Node.js 18+</div>
+      <h1>MCP Config Guard</h1>
+      <p class="lead">
+        Lint <code>.cursor/mcp.json</code>, <code>.vscode/mcp.json</code>, <code>claude_desktop_config.json</code>, <code>mcp.yaml</code>, <code>AGENTS.md</code>, and <code>.cursorrules</code> against <strong>16 security &amp; reliability rules (MCP001–MCP016)</strong> — plus generate clean, 0-warning configs wired to <strong>5 live hosted Apify MCP servers</strong>.
+      </p>
+      <div class="header-actions">
+        <a class="btn btn-primary" href="#builder">Build Verified MCP Config</a>
+        <a class="btn btn-secondary" href="https://github.com/CraftCamp1/mcp-config-guard">GitHub Repo &amp; Action</a>
+        <a class="btn btn-secondary" href="https://github.com/CraftCamp1/mcp-config-guard/releases/tag/v1.0.0">Download VSIX (v1.0.0)</a>
+        <a class="btn btn-secondary" href="https://craftcamp1.github.io/apify-mcp-servers/">5 Hosted Apify MCP Servers</a>
+      </div>
+      <div class="meta-strip">
+        <span>CLI: <code>npx -y github:CraftCamp1/mcp-config-guard .</code></span>
+        <span>Action: <code>CraftCamp1/mcp-config-guard@v1</code></span>
+        <span>SARIF 2.1.0 Code Scanning</span>
+        <span><a href="./llms.txt">llms.txt</a></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="builder">
+      <h2>1-Click Verified MCP Config Builder (0 Warnings)</h2>
+      <p class="section-lead">
+        Every hosted Apify MCP server below runs pure-HTTP Streamable MCP at 256 MB RAM with OAuth 2.1, Pay-Per-Event billing ($5/mo free Apify credit), and passes all 16 MCP Config Guard rules out of the box.
+      </p>
+      <div class="builder">
+        <div class="builder-controls">
+          <div class="pill-group" role="group" aria-label="Target MCP client">
+            <button type="button" class="pill active" data-client="cursor">Cursor (.cursor/mcp.json)</button>
+            <button type="button" class="pill" data-client="vscode">VS Code (.vscode/mcp.json)</button>
+            <button type="button" class="pill" data-client="claude">Claude Desktop</button>
+            <button type="button" class="pill" data-client="windsurf">Windsurf</button>
+          </div>
+        </div>
+        <div class="server-checks" id="server-checks">
+          <label class="server-check"><input type="checkbox" value="ats-career-jobs-mcp" checked /> ATS Career Jobs MCP</label>
+          <label class="server-check"><input type="checkbox" value="domain-contact-tech-enricher" checked /> Domain Contact &amp; DNS Enricher</label>
+          <label class="server-check"><input type="checkbox" value="shopify-store-intel" checked /> Shopify Store Intel</label>
+          <label class="server-check"><input type="checkbox" value="seo-llms-auditor" checked /> Technical SEO &amp; llms.txt Auditor</label>
+          <label class="server-check"><input type="checkbox" value="mobile-app-store-intel" checked /> Mobile App Store Intel (iOS/Play)</label>
+        </div>
+        <div class="copy-row">
+          <span id="cli-label">CLI command: <code id="cli-cmd"></code></span>
+          <button type="button" class="btn btn-secondary" id="copy-json-btn">Copy JSON Config</button>
+        </div>
+        <div class="code-block"><pre id="config-output"></pre></div>
+      </div>
+    </section>
+
+    <section id="servers">
+      <h2>5 Live Verified Hosted Apify MCP Servers</h2>
+      <p class="section-lead">
+        Drop these Streamable HTTP MCP endpoints into Claude Desktop, Cursor, VS Code, Windsurf, or n8n. Failed targets and unreachable domains are never charged.
+      </p>
+      <div class="server-grid">
+        <article class="card">
+          <h3>Multi-ATS Career-Site Job Extractor &amp; MCP</h3>
+          <p>Live jobs from Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Recruitee, Teamtailor &amp; JSON-LD with domain auto-detection.</p>
+          <div class="price-tag">From $0.0008/job (GOLD+) · $0.0015 FREE · 256 MB RAM</div>
+          <div class="card-links">
+            <a href="https://apify.com/salmon_chaparral/ats-career-jobs-mcp">Apify Store</a>
+            <a href="https://craftcamp1.github.io/apify-mcp-servers/servers/ats-career-jobs-mcp.html">Docs &amp; Tools</a>
+            <a href="https://glama.ai/mcp/connectors/io.github.CraftCamp1/ats-career-jobs-mcp">Glama</a>
+          </div>
+        </article>
+        <article class="card">
+          <h3>Website Contact, DNS Hygiene &amp; Tech-Stack Enricher</h3>
+          <p>Extract emails, phones, socials, JSON-LD org data, native DNS MX/SPF/DMARC deliverability (0–100), and 70+ tech signatures.</p>
+          <div class="price-tag">From $0.0012/domain (GOLD+) · $0.0025 FREE · 256 MB RAM</div>
+          <div class="card-links">
+            <a href="https://apify.com/salmon_chaparral/domain-contact-tech-enricher">Apify Store</a>
+            <a href="https://craftcamp1.github.io/apify-mcp-servers/servers/domain-contact-tech-enricher.html">Docs &amp; Tools</a>
+            <a href="https://glama.ai/mcp/connectors/io.github.CraftCamp1/domain-contact-tech-enricher">Glama</a>
+          </div>
+        </article>
+        <article class="card">
+          <h3>Shopify Store Intel, App Stack &amp; Catalog Enricher</h3>
+          <p>Verify Shopify stores, detect 130+ installed apps &amp; ad pixels, analyze pricing &amp; stock ratios, and export product catalogs.</p>
+          <div class="price-tag">From $0.0015/store (GOLD+) · $0.0030 FREE · 256 MB RAM</div>
+          <div class="card-links">
+            <a href="https://apify.com/salmon_chaparral/shopify-store-intel">Apify Store</a>
+            <a href="https://craftcamp1.github.io/apify-mcp-servers/servers/shopify-store-intel.html">Docs &amp; Tools</a>
+            <a href="https://glama.ai/mcp/connectors/io.github.CraftCamp1/shopify-store-intel">Glama</a>
+          </div>
+        </article>
+        <article class="card">
+          <h3>Technical SEO, Sitemap &amp; llms.txt AI Auditor</h3>
+          <p>Audit robots.txt AI crawler policies (GPTBot, ClaudeBot, PerplexityBot), llms.txt soft-404s, .xml.gz sitemaps &amp; page SEO.</p>
+          <div class="price-tag">From $0.0018/page (GOLD+) · $0.0040 FREE · 256 MB RAM</div>
+          <div class="card-links">
+            <a href="https://apify.com/salmon_chaparral/seo-llms-auditor">Apify Store</a>
+            <a href="https://craftcamp1.github.io/apify-mcp-servers/servers/seo-llms-auditor.html">Docs &amp; Tools</a>
+            <a href="https://glama.ai/mcp/connectors/io.github.CraftCamp1/seo-llms-auditor">Glama</a>
+          </div>
+        </article>
+        <article class="card">
+          <h3>App Store &amp; Google Play Intel, Charts &amp; Reviews</h3>
+          <p>Cross-store app metadata, Apple Top Free/Paid/Grossing leaderboards, keyword search, and paginated iOS &amp; Android reviews.</p>
+          <div class="price-tag">From $0.0006/app · $0.00008/review (GOLD+) · 256 MB RAM</div>
+          <div class="card-links">
+            <a href="https://apify.com/salmon_chaparral/mobile-app-store-intel">Apify Store</a>
+            <a href="https://craftcamp1.github.io/apify-mcp-servers/servers/mobile-app-store-intel.html">Docs &amp; Tools</a>
+            <a href="https://glama.ai/mcp/connectors/io.github.CraftCamp1/mobile-app-store-intel">Glama</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="action">
+      <h2>GitHub Action + SARIF 2.1.0 Code Scanning</h2>
+      <p class="section-lead">Drop into <code>.github/workflows/mcp-guard.yml</code> — zero npm install, finishes in under 1 second.</p>
+      <div class="code-block"><pre>name: MCP Config Security Audit
+on: [push, pull_request]
+permissions:
+  contents: read
+  security-events: write
+jobs:
+  mcp-config-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: CraftCamp1/mcp-config-guard@v1
+        with:
+          path: .
+          fail-on: error
+          sarif-file: mcp-config-guard.sarif
+      - if: always() &amp;&amp; hashFiles('mcp-config-guard.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: mcp-config-guard.sarif</pre></div>
+    </section>
+
+    <section id="rules">
+      <h2>16 Built-in Security &amp; Reliability Rules (MCP001–MCP016)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Rule</th><th>Severity</th><th>Category</th><th>What It Catches</th><th>--fix</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>MCP001</code></td><td class="badge-err">Error</td><td>Security</td><td>Hardcoded API keys, PATs &amp; Bearer tokens in configs or agent rules</td><td>Replaces with <code>${env:VAR}</code></td></tr>
+            <tr><td><code>MCP002</code></td><td class="badge-warn">Warning</td><td>Supply Chain</td><td>Unpinned <code>npx -y</code>, <code>bunx</code>, <code>pnpx</code>, or <code>uvx</code> packages</td><td>Pins version</td></tr>
+            <tr><td><code>MCP003</code></td><td class="badge-err">Error</td><td>Security</td><td>Shell wrappers (<code>bash -c</code>) and shell metacharacters</td><td>Manual</td></tr>
+            <tr><td><code>MCP004</code></td><td class="badge-warn">Warning</td><td>Reliability</td><td>Missing <code>timeout</code> / <code>requestTimeout</code> on MCP servers</td><td>Inserts <code>30000</code> ms</td></tr>
+            <tr><td><code>MCP005</code></td><td class="badge-err">Error</td><td>Reliability</td><td>Duplicate server names silently overwritten by loaders</td><td>Renames duplicate</td></tr>
+            <tr><td><code>MCP006</code></td><td class="badge-err">Error</td><td>Syntax</td><td>Invalid JSON/YAML, trailing commas, or malformed containers</td><td>Strips trailing commas</td></tr>
+            <tr><td><code>MCP007</code></td><td class="badge-warn">Warning</td><td>Reliability</td><td>Broken env refs (<code>${}</code>, unclosed <code>${env:X</code>, bare <code>$VAR</code>)</td><td>Normalizes to <code>${env:VAR}</code></td></tr>
+            <tr><td><code>MCP008</code></td><td class="badge-err">Error</td><td>Security</td><td>Plaintext <code>http://</code> remote MCP URLs outside localhost</td><td>Upgrades to <code>https://</code></td></tr>
+            <tr><td><code>MCP009</code></td><td class="badge-err">Error</td><td>Security</td><td>Credentials or API tokens embedded in URL query params</td><td>Strips URL secrets</td></tr>
+            <tr><td><code>MCP010</code></td><td class="badge-warn">Warning</td><td>Security</td><td>Overly broad filesystem roots (<code>/</code>, <code>C:\</code>, <code>~</code>, <code>../..</code>)</td><td>Restricts to <code>${workspaceFolder}</code></td></tr>
+            <tr><td><code>MCP011</code></td><td class="badge-warn">Warning</td><td>Reliability</td><td>Hardcoded personal machine paths that break teammates &amp; CI</td><td>Replaces with <code>${workspaceFolder}</code></td></tr>
+            <tr><td><code>MCP012</code></td><td class="badge-err">Error</td><td>Reliability</td><td>Missing transport or ambiguous dual stdio + HTTP transport</td><td>Manual</td></tr>
+            <tr><td><code>MCP013</code></td><td class="badge-warn">Warning</td><td>Compatibility</td><td>Wrong top-level key (<code>mcpServers</code> in VS Code vs <code>servers</code>)</td><td>Renames container key</td></tr>
+            <tr><td><code>MCP014</code></td><td class="badge-err">Error</td><td>Security</td><td>Disabled TLS verification (<code>NODE_TLS_REJECT_UNAUTHORIZED=0</code>)</td><td>Restores TLS</td></tr>
+            <tr><td><code>MCP015</code></td><td class="badge-err">Error</td><td>Agent Safety</td><td>Dangerous auto-approve, sandbox bypass, or <code>curl | bash</code> in rules</td><td>Replaces with guardrail</td></tr>
+            <tr><td><code>MCP016</code></td><td class="badge-warn">Warning</td><td>Agent Safety</td><td>Invisible Unicode Trojan Source chars &amp; prompt-injection markers</td><td>Strips hidden Unicode</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <div class="faq-item">
+          <h3>Which MCP config and AI agent rule files does MCP Config Guard lint?</h3>
+          <p>It audits <code>mcp.json</code>, <code>.cursor/mcp.json</code>, <code>.vscode/mcp.json</code>, <code>claude_desktop_config.json</code>, <code>mcp_config.json</code>, <code>mcp.yaml</code>/<code>mcp.yml</code>, <code>AGENTS.md</code>, <code>.cursorrules</code>, and <code>.cursor/rules/*.mdc</code> against all 16 built-in rules.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Does MCP Config Guard require any npm dependencies or external API calls?</h3>
+          <p>No. It runs 100% locally on Node.js 18+ with zero external runtime dependencies, making it safe for CI/CD pipelines and GitHub Code Scanning SARIF 2.1.0 uploads.</p>
+        </div>
+        <div class="faq-item">
+          <h3>How do I generate a 0-warning MCP config wired to hosted Apify MCP servers?</h3>
+          <p>Run <code>npx -y github:CraftCamp1/mcp-config-guard init --target cursor --servers all-5</code> or use the interactive builder above. Generated configs pass all 16 rules out of the box using Streamable HTTP and OAuth 2.1.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <div>Built by <a href="https://github.com/CraftCamp1">CraftCamp1</a> · MIT Licensed</div>
+    <div class="footer-links">
+      <a href="https://github.com/CraftCamp1/mcp-config-guard">GitHub Repo</a>
+      <a href="https://github.com/CraftCamp1/mcp-config-guard/releases/tag/v1.0.0">VSIX Release</a>
+      <a href="https://craftcamp1.github.io/apify-mcp-servers/">Apify MCP Directory Hub</a>
+      <a href="https://craftcamp1.github.io/apify-mcp-servers/llms-full.txt">MCP Hub llms-full.txt</a>
+      <a href="./llms.txt">llms.txt</a>
+      <a href="./sitemap.xml">sitemap.xml</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      let client = "cursor";
+      const pills = document.querySelectorAll(".pill");
+      const checks = document.querySelectorAll("#server-checks input[type=checkbox]");
+      const out = document.getElementById("config-output");
+      const cmd = document.getElementById("cli-cmd");
+      const copyBtn = document.getElementById("copy-json-btn");
+
+      function render() {
+        const selected = Array.from(checks).filter((c) => c.checked).map((c) => c.value);
+        const slugs = selected.length ? selected : ["ats-career-jobs-mcp"];
+        const tools = slugs.map((s) => "salmon_chaparral/" + s).join(",");
+        const url = "https://mcp.apify.com/?tools=" + tools;
+        const name = slugs.length === 1 ? slugs[0] : "craftcamp1-apify-mcp";
+        const serverArg = slugs.length === 5 ? "all-5" : slugs.join(",");
+        cmd.textContent = "npx -y github:CraftCamp1/mcp-config-guard init --target " + client + " --servers " + serverArg;
+
+        let cfg;
+        if (client === "vscode") {
+          cfg = {
+            servers: {
+              [name]: {
+                type: "http",
+                url: url,
+                headers: { Authorization: "Bearer ${input:apify_token}" },
+                timeout: 30000
+              }
+            }
+          };
+        } else if (client === "windsurf") {
+          cfg = {
+            mcpServers: {
+              [name]: {
+                serverUrl: url,
+                headers: { Authorization: "Bearer ${env:APIFY_API_TOKEN}" },
+                timeout: 30000
+              }
+            }
+          };
+        } else {
+          cfg = {
+            mcpServers: {
+              [name]: {
+                url: url,
+                headers: { Authorization: "Bearer ${env:APIFY_API_TOKEN}" },
+                timeout: 30000
+              }
+            }
+          };
+        }
+        out.textContent = JSON.stringify(cfg, null, 2);
+      }
+
+      pills.forEach((p) => {
+        p.addEventListener("click", () => {
+          pills.forEach((x) => x.classList.remove("active"));
+          p.classList.add("active");
+          client = p.getAttribute("data-client");
+          render();
+        });
+      });
+      checks.forEach((c) => c.addEventListener("change", render));
+      copyBtn.addEventListener("click", () => {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(out.textContent);
+          copyBtn.textContent = "Copied!";
+          setTimeout(() => { copyBtn.textContent = "Copy JSON Config"; }, 1400);
+        }
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>
