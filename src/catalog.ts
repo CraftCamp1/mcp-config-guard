@@ -21,11 +21,11 @@ export const WAVE2_LIVE_DEFAULT = true;
 export const VERIFIED_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
   {
     slug: 'ats-career-jobs-mcp',
-    title: 'ATS Jobs Scraper & API — Greenhouse, Lever, Ashby & MCP',
+    title: 'Career Site ATS Jobs Scraper: Greenhouse, Lever, Ashby (MCP)',
     category: 'Recruiting & Jobs',
     pricing: '$0 start fee · $0.0015/job FREE ($0.0008 GOLD+)',
     description:
-      'Scrape live open job postings across Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee, Teamtailor, and JSON-LD career sites — $0 Actor start fee.',
+      'Scrape live open jobs from Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee, Teamtailor & JSON-LD — auto-detects ATS with no API key. $0 start, $1.50/1K jobs.',
     oauthUrl: 'https://mcp.apify.com/?tools=salmon_chaparral/ats-career-jobs-mcp',
     standbyUrl: 'https://salmon-chaparral--ats-career-jobs-mcp.apify.actor/mcp',
     storeUrl: 'https://apify.com/salmon_chaparral/ats-career-jobs-mcp',
@@ -35,11 +35,11 @@ export const VERIFIED_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
   },
   {
     slug: 'domain-contact-tech-enricher',
-    title: 'Domain Contact Scraper, Email Hygiene & Tech Stack (MCP)',
+    title: 'Domain Enricher & Contact Scraper: Emails, DNS & Tech (MCP)',
     category: 'Lead Gen & Enrichment',
     pricing: '$0 start fee · $0.0025/domain FREE ($0.0012 GOLD+)',
     description:
-      'Scrape company domain emails, phones, socials, DNS MX/SPF/DMARC email hygiene, RDAP domain age, and 70+ tech stacks — $0 start fee, unreachable domains free.',
+      'Bulk domain & lead enrichment: extract B2B emails, phones, social links, DNS MX/SPF/DMARC deliverability hygiene & 70+ tech stack signals — no API key. $0 start, $2.50/1K domains.',
     oauthUrl: 'https://mcp.apify.com/?tools=salmon_chaparral/domain-contact-tech-enricher',
     standbyUrl: 'https://salmon-chaparral--domain-contact-tech-enricher.apify.actor/mcp',
     storeUrl: 'https://apify.com/salmon_chaparral/domain-contact-tech-enricher',
@@ -49,11 +49,11 @@ export const VERIFIED_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
   },
   {
     slug: 'shopify-store-intel',
-    title: 'Shopify Store Scraper: App Detector, Products & Emails (MCP)',
+    title: 'Shopify Store Scraper: Leads, Apps, Products & Emails (MCP)',
     category: 'E-commerce',
     pricing: '$0 start fee · $0.003/store FREE ($0.0015 GOLD+)',
     description:
-      'Verify Shopify storefronts, detect 130+ installed apps & ad pixels, extract store emails/socials, and export full product catalogs — $0 start fee, non-Shopify free.',
+      'Scrape any Shopify store for B2B leads, product catalogs, variant prices, inventory, store emails & 130+ installed Shopify apps & pixels — no API key. $0 start, $0.50/1K products.',
     oauthUrl: 'https://mcp.apify.com/?tools=salmon_chaparral/shopify-store-intel',
     standbyUrl: 'https://salmon-chaparral--shopify-store-intel.apify.actor/mcp',
     storeUrl: 'https://apify.com/salmon_chaparral/shopify-store-intel',
@@ -63,11 +63,11 @@ export const VERIFIED_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
   },
   {
     slug: 'seo-llms-auditor',
-    title: 'llms.txt & AI Crawler Checker: Technical SEO & GEO (MCP)',
+    title: 'llms.txt & AI Crawler Checker: SEO, GEO & AEO Audit (MCP)',
     category: 'SEO & AI Readiness',
     pricing: '$0 start fee · $0.004/page FREE ($0.0018 GOLD+)',
     description:
-      'Check GPTBot/ClaudeBot/PerplexityBot robots.txt rules, llms.txt soft-404s, XML/gzip sitemaps, JSON-LD, and technical SEO/GEO — $0 Actor start fee.',
+      'Check GPTBot, ClaudeBot, PerplexityBot & OAI-SearchBot access and bulk-audit llms.txt, robots.txt, XML sitemaps, canonicals & JSON-LD for SEO, GEO & AEO — no API key. $0 start, $4/1K pages.',
     oauthUrl: 'https://mcp.apify.com/?tools=salmon_chaparral/seo-llms-auditor',
     standbyUrl: 'https://salmon-chaparral--seo-llms-auditor.apify.actor/mcp',
     storeUrl: 'https://apify.com/salmon_chaparral/seo-llms-auditor',
@@ -81,7 +81,7 @@ export const VERIFIED_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
     category: 'App Store Analytics',
     pricing: '$0 start fee · $0.0015/app FREE ($0.0006 GOLD+)',
     description:
-      'Search Apple App Store and Google Play, track top free/paid/grossing charts, and extract ratings, ASO metadata, and user reviews — $0 Actor start fee.',
+      'Scrape Apple App Store & Google Play apps, ASO keyword rankings, top free/paid/grossing charts, metadata, ratings & user reviews — no API key. $0 start, $0.20/1K reviews.',
     oauthUrl: 'https://mcp.apify.com/?tools=salmon_chaparral/mobile-app-store-intel',
     standbyUrl: 'https://salmon-chaparral--mobile-app-store-intel.apify.actor/mcp',
     storeUrl: 'https://apify.com/salmon_chaparral/mobile-app-store-intel',
@@ -116,11 +116,11 @@ export const VERIFIED_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
 export const STAGED_WAVE2_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
   {
     slug: 'news-rss-article-mcp',
-    title: 'Google News, RSS Feed & Article Markdown Scraper (MCP)',
+    title: 'Google News & RSS Feed Scraper: Articles to Markdown (MCP)',
     category: 'News & Content',
     pricing: '$0 start fee · $0.0005/item FREE ($0.0002 GOLD+)',
     description:
-      'Search Google News & Hacker News, parse RSS/Atom feeds, and extract clean Markdown articles — $0 Actor start fee.',
+      'Scrape Google News by keyword, aggregate RSS/Atom/JSON feeds, search Hacker News & extract clean full-text Markdown article bodies — no API key. $0 start, $0.50/1K news items.',
     oauthUrl: 'https://mcp.apify.com/?tools=salmon_chaparral/news-rss-article-mcp',
     standbyUrl: 'https://salmon-chaparral--news-rss-article-mcp.apify.actor/mcp',
     storeUrl: 'https://apify.com/salmon_chaparral/news-rss-article-mcp',
@@ -130,11 +130,11 @@ export const STAGED_WAVE2_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
   },
   {
     slug: 'prediction-markets-mcp',
-    title: 'Polymarket & Kalshi Odds, Orderbook & Arb Scraper (MCP)',
+    title: 'Polymarket & Kalshi Prediction Market Scraper: Odds (MCP)',
     category: 'Markets & Finance',
     pricing: '$0 start fee · $0.001/market FREE ($0.0004 GOLD+)',
     description:
-      'Fetch live prediction market odds, L2 orderbooks, cross-venue spreads, and top movers across Polymarket & Kalshi — $0 start fee.',
+      'Get live prediction market odds from Polymarket, Kalshi, Manifold & Metaculus — YES/NO prices, implied probability, L2 orderbooks & arbitrage spreads, no API key. $0 start, $1.00/1K markets.',
     oauthUrl: 'https://mcp.apify.com/?tools=salmon_chaparral/prediction-markets-mcp',
     standbyUrl: 'https://salmon-chaparral--prediction-markets-mcp.apify.actor/mcp',
     storeUrl: 'https://apify.com/salmon_chaparral/prediction-markets-mcp',
@@ -144,11 +144,11 @@ export const STAGED_WAVE2_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
   },
   {
     slug: 'sec-edgar-filings-mcp',
-    title: 'SEC EDGAR Scraper: 10-K/10-Q, XBRL, Form 4 & Form D (MCP)',
+    title: 'SEC EDGAR Filings Scraper: 10-K, XBRL, Form 4 & D (MCP)',
     category: 'Financial Filings',
     pricing: '$0 start fee · $0.002/filing FREE ($0.0008 GOLD+)',
     description:
-      'Query SEC EDGAR 10-K/10-Q/8-K filings, XBRL financials, insider Form 4 trades, and Form D funding — $0 start fee.',
+      'Scrape official SEC EDGAR 10-K, 10-Q & 8-K filings, normalized XBRL financial statements, Form 4 insider trades & Form D startup funding leads — no API key. $0 start, $2.00/1K filings.',
     oauthUrl: 'https://mcp.apify.com/?tools=salmon_chaparral/sec-edgar-filings-mcp',
     standbyUrl: 'https://salmon-chaparral--sec-edgar-filings-mcp.apify.actor/mcp',
     storeUrl: 'https://apify.com/salmon_chaparral/sec-edgar-filings-mcp',
@@ -158,11 +158,11 @@ export const STAGED_WAVE2_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
   },
   {
     slug: 'substack-podcast-intel',
-    title: 'Substack & Apple Podcasts Scraper: Posts, RSS & Emails (MCP)',
+    title: 'Substack Scraper & Apple Podcasts: Posts, RSS & Emails (MCP)',
     category: 'Media & Creators',
     pricing: '$0 start fee · $0.0025/creator FREE ($0.001 GOLD+)',
     description:
-      'Extract Substack newsletters/posts and Apple Podcasts metadata, host emails, charts, and reviews — $0 start fee.',
+      'Scrape Substack newsletters & full Markdown posts plus Apple Podcasts top charts, listener reviews, RSS episodes & verified podcast host contact emails — no API key. $0 start, $0.80/1K posts.',
     oauthUrl: 'https://mcp.apify.com/?tools=salmon_chaparral/substack-podcast-intel',
     standbyUrl: 'https://salmon-chaparral--substack-podcast-intel.apify.actor/mcp',
     storeUrl: 'https://apify.com/salmon_chaparral/substack-podcast-intel',
@@ -172,11 +172,11 @@ export const STAGED_WAVE2_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
   },
   {
     slug: 'extension-plugin-intel',
-    title: 'Chrome, Firefox, VS Code & WP Extension Scraper (MCP)',
+    title: 'Chrome Extension Scraper — Firefox, VS Code & WP (MCP)',
     category: 'Marketplace Intel',
     pricing: '$0 start fee · $0.0015/listing FREE ($0.0006 GOLD+)',
     description:
-      'Profile and compare extensions/plugins across Chrome Web Store, Firefox AMO, VS Code, and WordPress — $0 start fee.',
+      'Scrape Chrome Web Store extensions, Firefox Add-ons (AMO), VS Code Marketplace & WordPress.org plugins: user counts, ratings, versions & user reviews — no API key. $0 start, $0.30/1K reviews.',
     oauthUrl: 'https://mcp.apify.com/?tools=salmon_chaparral/extension-plugin-intel',
     standbyUrl: 'https://salmon-chaparral--extension-plugin-intel.apify.actor/mcp',
     storeUrl: 'https://apify.com/salmon_chaparral/extension-plugin-intel',
