@@ -169,11 +169,11 @@ const SENSITIVE_QUERY_KEYS = new Set([
   'passwd',
 ]);
 const TLS_BYPASS_ENV_VALUES: Readonly<Record<string, { bad: RegExp; fixed: string }>> = {
-  NODE_TLS_REJECT_UNAUTHORIZED: { bad: /^0|false$/i, fixed: '1' },
-  PYTHONHTTPSVERIFY: { bad: /^0|false$/i, fixed: '1' },
-  SSL_VERIFY: { bad: /^0|false$/i, fixed: 'true' },
-  REQUESTS_CA_BUNDLE_SKIP: { bad: /^1|true$/i, fixed: 'false' },
-  CURL_INSECURE: { bad: /^1|true$/i, fixed: '0' },
+  NODE_TLS_REJECT_UNAUTHORIZED: { bad: /^(?:0|false)$/i, fixed: '1' },
+  PYTHONHTTPSVERIFY: { bad: /^(?:0|false)$/i, fixed: '1' },
+  SSL_VERIFY: { bad: /^(?:0|false)$/i, fixed: 'true' },
+  REQUESTS_CA_BUNDLE_SKIP: { bad: /^(?:1|true)$/i, fixed: 'false' },
+  CURL_INSECURE: { bad: /^(?:1|true)$/i, fixed: '0' },
 };
 const TLS_BYPASS_ARGS = new Set(['--insecure', '-k', '--no-verify-ssl', '--ignore-certificate-errors']);
 
@@ -257,6 +257,35 @@ function getAllProps(obj: ConfigNode, key: string): ConfigProperty[] {
 function isLocalhostHost(host: string): boolean {
   const h = host.toLowerCase();
   return h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h === '::1' || h === '0.0.0.0';
+}
+
+function redactKnownSecrets(value: string): string {
+  let out = value;
+  for (const pat of KNOWN_SECRET_PATTERNS) {
+    out = out.replace(new RegExp(pat.regex.source, 'g'), '<redacted>');
+  }
+  return out;
+}
+
+/**
+ * Produces a credential-safe URL string for diagnostics by stripping userinfo,
+ * query parameters, and fragments on both parsed and malformed/interpolated URLs.
+ */
+export function sanitizeUrlForDisplay(rawUrl: string): string {
+  try {
+    const parsed = new URL(rawUrl);
+    return redactKnownSecrets(`${parsed.protocol}//${parsed.host}${parsed.pathname}`);
+  } catch {
+    const withoutQueryOrHash = rawUrl.split(/[?#]/, 1)[0];
+    const schemeMatch = /^([a-zA-Z][a-zA-Z0-9+.-]*:\/\/)([^/\\]*)(.*)$/.exec(withoutQueryOrHash);
+    if (!schemeMatch) {
+      return '<redacted-url>';
+    }
+    const [, scheme, authority, pathPart] = schemeMatch;
+    const atIdx = authority.lastIndexOf('@');
+    const safeAuthority = atIdx >= 0 ? authority.slice(atIdx + 1) : authority;
+    return redactKnownSecrets(`${scheme}${safeAuthority}${pathPart}`);
+  }
 }
 
 function formatStringLiteral(value: string, isYaml: boolean, existingRaw?: string): string {
@@ -769,11 +798,14 @@ function analyzeServerObject(
         const pinSep = commandBase === 'uvx' ? '==' : '@';
         const cleanPkg = pkg.replace(/@(?:latest|next)$/i, '');
         const pinned = `${cleanPkg}${pinSep}1.0.0`;
+        const displayPkg = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(pkg)
+          ? sanitizeUrlForDisplay(pkg)
+          : redactKnownSecrets(pkg);
         emit(
           'MCP002',
           packageNode.startOffset,
           packageNode.endOffset,
-          `Unpinned "${commandBase}${hasAutoYes ? ' -y' : ''}" package "${pkg}" runs arbitrary latest code on launch. Pin an exact version.`,
+          `Unpinned "${commandBase}${hasAutoYes ? ' -y' : ''}" package "${displayPkg}" runs arbitrary latest code on launch. Pin an exact version.`,
           [
             {
               title: `Pin package version to "${pinned}"`,
@@ -817,7 +849,7 @@ function analyzeServerObject(
         'MCP003',
         argNode.startOffset,
         argNode.endOffset,
-        `Argument "${s}" contains shell command metacharacters (;, &&, ||, |, \`, $()).`,
+        `Server "${serverName}" passes an argument containing shell command metacharacters (;, &&, ||, |, \`, $()).`,
         [],
         serverName
       );
@@ -830,11 +862,14 @@ function analyzeServerObject(
     const s = String(node.value ?? '');
     const lower = s.trim().toLowerCase();
     if (BROAD_FS_ARGS.has(lower) || /(?:^|[\\/])\.\.[\\/]\.\.(?:[\\/]|$)/.test(s)) {
+      const pathDesc = BROAD_FS_ARGS.has(lower)
+        ? `Overly broad filesystem path "${s}" in ${label}.`
+        : `Overly broad filesystem traversal path in ${label}.`;
       emit(
         'MCP010',
         node.startOffset,
         node.endOffset,
-        `Overly broad filesystem path "${s}" in ${label}. Restrict MCP access to \${workspaceFolder}.`,
+        `${pathDesc} Restrict MCP access to \${workspaceFolder}.`,
         [
           {
             title: 'Restrict path to "${workspaceFolder}"',
@@ -862,7 +897,7 @@ function analyzeServerObject(
         'MCP011',
         node.startOffset,
         node.endOffset,
-        `Hardcoded personal absolute path "${s}" in ${label} breaks on other machines.`,
+        `Hardcoded personal absolute path "${redactKnownSecrets(s)}" in ${label} breaks on other machines.`,
         [
           {
             title: 'Replace personal path prefix with "${workspaceFolder}"',
@@ -958,11 +993,12 @@ function analyzeServerObject(
       // May contain ${env:...} placeholder; check protocol heuristically
       if (/^http:\/\/(?!localhost\b|127\.0\.0\.1\b|\[::1\]|0\.0\.0\.0\b)/i.test(rawUrl)) {
         const httpsUrl = rawUrl.replace(/^http:\/\//i, 'https://');
+        const safeUrl = sanitizeUrlForDisplay(rawUrl);
         emit(
           'MCP008',
           urlProp.value.startOffset,
           urlProp.value.endOffset,
-          `Plaintext HTTP remote MCP endpoint "${rawUrl}". Upgrade to HTTPS.`,
+          `Plaintext HTTP remote MCP endpoint "${safeUrl}". Upgrade to HTTPS.`,
           [
             {
               title: 'Upgrade endpoint to HTTPS',
@@ -984,11 +1020,12 @@ function analyzeServerObject(
     if (parsedUrl) {
       if (parsedUrl.protocol === 'http:' && !isLocalhostHost(parsedUrl.hostname)) {
         const httpsUrl = rawUrl.replace(/^http:\/\//i, 'https://');
+        const safeUrl = sanitizeUrlForDisplay(rawUrl);
         emit(
           'MCP008',
           urlProp.value.startOffset,
           urlProp.value.endOffset,
-          `Plaintext HTTP remote MCP endpoint "${rawUrl}" exposes tool traffic and tokens on the wire.`,
+          `Plaintext HTTP remote MCP endpoint "${safeUrl}" exposes tool traffic and tokens on the wire.`,
           [
             {
               title: 'Upgrade endpoint to HTTPS',

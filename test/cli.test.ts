@@ -360,7 +360,7 @@ describe('CLI end-to-end execution (node dist/cli.js)', () => {
   it('supports rules, servers, --version, --help, and GitHub Action runner outputs', () => {
     const tmp = makeTempDir('mcp-guard-action-');
     try {
-      assert.equal(runCliProcess(['--version'], tmp).stdout.trim(), '1.1.1');
+      assert.equal(runCliProcess(['--version'], tmp).stdout.trim(), '1.1.2');
       assert.match(runCliProcess(['--help'], tmp).stdout, /mcp-config-guard/);
       assert.match(runCliProcess(['rules'], tmp).stdout, /MCP016/);
       const serversOut = runCliProcess(['servers'], tmp).stdout;
@@ -477,7 +477,7 @@ describe('CLI end-to-end execution (node dist/cli.js)', () => {
 
       const sarif = JSON.parse(fs.readFileSync(sarifPath, 'utf8')) as SarifLog;
       assert.equal(sarif.version, '2.1.0');
-      assert.equal(sarif.runs[0].tool.driver.version, '1.1.1');
+      assert.equal(sarif.runs[0].tool.driver.version, '1.1.2');
       assert.equal(sarif.runs[0].results.length, 4);
 
       const summaryMd = fs.readFileSync(ghSummary, 'utf8');
@@ -621,5 +621,106 @@ describe('CLI end-to-end execution (node dist/cli.js)', () => {
       assert.match(raw, new RegExp(`  ${outKey}:\\r?\\n    type: integer`), `action-types.yml output ${outKey} must be integer`);
     }
     assert.match(raw, /outputs:[\s\S]*  sarif-file:\r?\n    type: string/);
+  });
+
+  it('never leaks synthetic URL credentials in text, json, sarif, workflow annotations, or step summary', () => {
+    const tmp = makeTempDir('mcp-guard-redact-');
+    const queryToken = ['ASE', 'REVIEW', 'SYNTHETIC', 'TOKEN', '12345'].join('_');
+    const userName = ['SYNTH', 'USER', '88'].join('_');
+    const userPass = ['SYNTH', 'PASS', '99999'].join('_');
+    const interpToken = ['SYNTH', 'INTERP', '77777'].join('_');
+    const secrets = [queryToken, userName, userPass, interpToken];
+
+    try {
+      fs.writeFileSync(
+        path.join(tmp, '.mcp.json'),
+        JSON.stringify(
+          {
+            mcpServers: {
+              demoQuery: {
+                type: 'http',
+                url: `http://example.invalid/mcp?token=${queryToken}`,
+                timeout: 30000,
+              },
+              demoUserinfo: {
+                type: 'http',
+                url: `http://${userName}:${userPass}@example.invalid/sse?api_key=${queryToken}`,
+                timeout: 30000,
+              },
+              demoInterpolated: {
+                type: 'http',
+                url: `http://${userName}:${userPass}@\${env:MCP_HOST}/mcp?token=${interpToken}`,
+                timeout: 30000,
+              },
+            },
+          },
+          null,
+          2
+        ) + '\n',
+        'utf8'
+      );
+
+      // 1. CLI text, json, and sarif outputs must exit 1, report MCP008 & MCP009, and omit all secret markers
+      for (const fmt of ['text', 'json', 'sarif'] as const) {
+        const res = runCliProcess(['.', '--format', fmt], tmp);
+        assert.equal(res.status, 1, `Expected exit 1 for --format ${fmt}`);
+        assert.match(res.stdout, /MCP008/);
+        assert.match(res.stdout, /MCP009/);
+        for (const marker of secrets) {
+          assert.equal(
+            res.stdout.includes(marker),
+            false,
+            `CLI --format ${fmt} stdout leaked marker ${marker}`
+          );
+          assert.equal(
+            res.stderr.includes(marker),
+            false,
+            `CLI --format ${fmt} stderr leaked marker ${marker}`
+          );
+        }
+      }
+
+      // 2. GitHub Action dist/action.js stdout, workflow annotations, SARIF file, and Job Summary
+      const actionDist = path.resolve(__dirname, '..', '..', 'dist', 'action.js');
+      const ghOut = path.join(tmp, 'gh_output.txt');
+      const ghSummary = path.join(tmp, 'gh_summary.md');
+      const sarifFile = path.join(tmp, 'mcp-guard.sarif');
+
+      const actionRes = spawnSync(process.execPath, [actionDist], {
+        cwd: tmp,
+        encoding: 'utf8',
+        env: {
+          ...process.env,
+          INPUT_PATH: '.',
+          INPUT_FORMAT: 'text',
+          INPUT_FAIL_ON: 'error',
+          INPUT_ANNOTATE: 'true',
+          INPUT_STEP_SUMMARY: 'true',
+          INPUT_SARIF_FILE: 'mcp-guard.sarif',
+          GITHUB_OUTPUT: ghOut,
+          GITHUB_STEP_SUMMARY: ghSummary,
+        },
+      });
+
+      assert.equal(actionRes.status, 1, actionRes.stderr);
+      assert.match(actionRes.stdout, /::error file=\.mcp\.json,.*title=MCP008/);
+      assert.match(actionRes.stdout, /::error file=\.mcp\.json,.*title=MCP009/);
+
+      const summaryMd = fs.readFileSync(ghSummary, 'utf8');
+      const sarifRaw = fs.readFileSync(sarifFile, 'utf8');
+      assert.match(summaryMd, /MCP008/);
+      assert.match(summaryMd, /MCP009/);
+      assert.match(sarifRaw, /MCP008/);
+      assert.match(sarifRaw, /MCP009/);
+
+      for (const marker of secrets) {
+        assert.equal(actionRes.stdout.includes(marker), false, `Action stdout/annotations leaked ${marker}`);
+        assert.equal(actionRes.stderr.includes(marker), false, `Action stderr leaked ${marker}`);
+        assert.equal(summaryMd.includes(marker), false, `Job Summary leaked ${marker}`);
+        assert.equal(sarifRaw.includes(marker), false, `SARIF file leaked ${marker}`);
+      }
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
   });
 });

@@ -5,7 +5,7 @@ import {
   mergeServerIntoJsonConfig,
 } from '../src/catalog';
 import { classifyFile, parseJsonDocument, parseYamlDocument } from '../src/parsers';
-import { RULE_CATALOG, analyzeDocument, applyTextEdits } from '../src/rules';
+import { RULE_CATALOG, analyzeDocument, applyTextEdits, sanitizeUrlForDisplay } from '../src/rules';
 
 // Assemble synthetic test tokens dynamically so secret scanners never flag test fixtures.
 const FAKE_GH_TOKEN = ['ghp', '1234567890abcdefghijklmnop'].join('_');
@@ -224,6 +224,67 @@ describe('All 16 MCP & AI Agent Guard Rules (MCP001-MCP016)', () => {
     const fixed = applyTextEdits(json, findings[0].quickFixes[0].edits);
     assert.ok(fixed.includes('https://api.example.com/mcp'));
     assert.equal(analyzeDocument('/repo/.cursor/mcp.json', fixed).length, 0);
+  });
+
+  it('MCP008/MCP003: never republishes URL credentials or raw secret args in diagnostics (parsed and malformed/interpolated)', () => {
+    const querySecret = ['ASE', 'REVIEW', 'SYNTHETIC', 'TOKEN', '12345'].join('_');
+    const userSecret = ['SYNTH', 'USER', '77'].join('_');
+    const passSecret = ['SYNTH', 'PASS', '98765'].join('_');
+    const fragSecret = ['SYNTH', 'FRAG', '44444'].join('_');
+    const interpSecret = ['SYNTH', 'INTERP', '55555'].join('_');
+    const argSecret = ['SYNTH', 'ARG', 'SECRET', '66666'].join('_');
+
+    assert.equal(
+      sanitizeUrlForDisplay(`http://example.invalid/mcp?token=${querySecret}`),
+      'http://example.invalid/mcp'
+    );
+    assert.equal(
+      sanitizeUrlForDisplay(`http://${userSecret}:${passSecret}@example.invalid:8080/mcp?api_key=${querySecret}#access_token=${fragSecret}`),
+      'http://example.invalid:8080/mcp'
+    );
+    assert.equal(
+      sanitizeUrlForDisplay(`http://${userSecret}:${passSecret}@\${env:MCP_HOST}/mcp?token=${interpSecret}#${fragSecret}`),
+      'http://${env:MCP_HOST}/mcp'
+    );
+
+    const json = `{
+  "mcpServers": {
+    "query-leak": {
+      "type": "http",
+      "url": "http://example.invalid/mcp?token=${querySecret}",
+      "timeout": 30000
+    },
+    "userinfo-leak": {
+      "type": "http",
+      "url": "http://${userSecret}:${passSecret}@example.invalid/mcp?api_key=${querySecret}#${fragSecret}",
+      "timeout": 30000
+    },
+    "interpolated-leak": {
+      "type": "http",
+      "url": "http://${userSecret}:${passSecret}@\${env:MCP_HOST}/mcp?token=${interpSecret}",
+      "timeout": 30000
+    },
+    "shell-arg-leak": {
+      "command": "node",
+      "args": ["server.js && echo ${argSecret}"],
+      "timeout": 30000
+    }
+  }
+}`;
+    const findings = analyzeDocument('/repo/.mcp.json', json);
+    const mcp008 = findings.filter((f) => f.ruleId === 'MCP008');
+    const mcp009 = findings.filter((f) => f.ruleId === 'MCP009');
+    const mcp003 = findings.filter((f) => f.ruleId === 'MCP003');
+    assert.equal(mcp008.length, 3);
+    assert.equal(mcp009.length, 2);
+    assert.equal(mcp003.length, 1);
+
+    const allMessages = findings.map((f) => f.message).join('\n');
+    for (const marker of [querySecret, userSecret, passSecret, fragSecret, interpSecret, argSecret]) {
+      assert.equal(allMessages.includes(marker), false, `Diagnostic leaked synthetic marker: ${marker}`);
+    }
+    assert.ok(mcp008[0].message.includes('http://example.invalid/mcp'));
+    assert.ok(mcp008[2].message.includes('http://${env:MCP_HOST}/mcp'));
   });
 
   it('MCP009: detects credentials in URL query string or userinfo + Quick Fix strips them', () => {

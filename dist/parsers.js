@@ -270,9 +270,8 @@ function parseJsonDocument(text, allowComments) {
         const start = i;
         while (i < n && !/[\s,}\]]/.test(text[i]))
             i++;
-        const token = text.slice(start, i);
         errors.push({
-            message: `Unexpected token "${token || text[start] || 'EOF'}" in JSON.`,
+            message: 'Unexpected token in JSON.',
             startOffset: start,
             endOffset: Math.max(start + 1, i),
         });
@@ -588,7 +587,7 @@ function parseYamlFlowObject(raw, startOffset, errors) {
             const colonIdx = findYamlColon(seg.text);
             if (colonIdx < 0) {
                 errors.push({
-                    message: `Malformed YAML inline mapping entry "${seg.text.trim()}".`,
+                    message: 'Malformed YAML inline mapping entry.',
                     startOffset: startOffset + 1 + seg.offset,
                     endOffset: startOffset + 1 + seg.offset + seg.text.length,
                 });
@@ -747,7 +746,7 @@ function parseYamlDocument(text) {
             const colonIdx = findYamlColon(line.content);
             if (colonIdx < 0) {
                 errors.push({
-                    message: `Expected "key: value" mapping entry in YAML, found "${line.content}".`,
+                    message: 'Expected "key: value" mapping entry in YAML.',
                     startOffset: line.contentStart,
                     endOffset: line.lineEnd,
                 });

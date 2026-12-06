@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.RULE_CATALOG = void 0;
 exports.applyTextEdits = applyTextEdits;
+exports.sanitizeUrlForDisplay = sanitizeUrlForDisplay;
 exports.analyzeDocument = analyzeDocument;
 const parsers_1 = require("./parsers");
 exports.RULE_CATALOG = [
@@ -150,11 +151,11 @@ const SENSITIVE_QUERY_KEYS = new Set([
     'passwd',
 ]);
 const TLS_BYPASS_ENV_VALUES = {
-    NODE_TLS_REJECT_UNAUTHORIZED: { bad: /^0|false$/i, fixed: '1' },
-    PYTHONHTTPSVERIFY: { bad: /^0|false$/i, fixed: '1' },
-    SSL_VERIFY: { bad: /^0|false$/i, fixed: 'true' },
-    REQUESTS_CA_BUNDLE_SKIP: { bad: /^1|true$/i, fixed: 'false' },
-    CURL_INSECURE: { bad: /^1|true$/i, fixed: '0' },
+    NODE_TLS_REJECT_UNAUTHORIZED: { bad: /^(?:0|false)$/i, fixed: '1' },
+    PYTHONHTTPSVERIFY: { bad: /^(?:0|false)$/i, fixed: '1' },
+    SSL_VERIFY: { bad: /^(?:0|false)$/i, fixed: 'true' },
+    REQUESTS_CA_BUNDLE_SKIP: { bad: /^(?:1|true)$/i, fixed: 'false' },
+    CURL_INSECURE: { bad: /^(?:1|true)$/i, fixed: '0' },
 };
 const TLS_BYPASS_ARGS = new Set(['--insecure', '-k', '--no-verify-ssl', '--ignore-certificate-errors']);
 const BROAD_FS_ARGS = new Set(['/', '\\', 'c:\\', 'c:/', '~', '~/', '$home', '%userprofile%', '/users', '/home', 'c:\\users', 'c:/users']);
@@ -233,6 +234,34 @@ function getAllProps(obj, key) {
 function isLocalhostHost(host) {
     const h = host.toLowerCase();
     return h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h === '::1' || h === '0.0.0.0';
+}
+function redactKnownSecrets(value) {
+    let out = value;
+    for (const pat of KNOWN_SECRET_PATTERNS) {
+        out = out.replace(new RegExp(pat.regex.source, 'g'), '<redacted>');
+    }
+    return out;
+}
+/**
+ * Produces a credential-safe URL string for diagnostics by stripping userinfo,
+ * query parameters, and fragments on both parsed and malformed/interpolated URLs.
+ */
+function sanitizeUrlForDisplay(rawUrl) {
+    try {
+        const parsed = new URL(rawUrl);
+        return redactKnownSecrets(`${parsed.protocol}//${parsed.host}${parsed.pathname}`);
+    }
+    catch {
+        const withoutQueryOrHash = rawUrl.split(/[?#]/, 1)[0];
+        const schemeMatch = /^([a-zA-Z][a-zA-Z0-9+.-]*:\/\/)([^/\\]*)(.*)$/.exec(withoutQueryOrHash);
+        if (!schemeMatch) {
+            return '<redacted-url>';
+        }
+        const [, scheme, authority, pathPart] = schemeMatch;
+        const atIdx = authority.lastIndexOf('@');
+        const safeAuthority = atIdx >= 0 ? authority.slice(atIdx + 1) : authority;
+        return redactKnownSecrets(`${scheme}${safeAuthority}${pathPart}`);
+    }
 }
 function formatStringLiteral(value, isYaml, existingRaw) {
     if (!isYaml) {
@@ -614,7 +643,10 @@ function analyzeServerObject(text, kind, isYaml, defaultTimeoutMs, serverName, s
                 const pinSep = commandBase === 'uvx' ? '==' : '@';
                 const cleanPkg = pkg.replace(/@(?:latest|next)$/i, '');
                 const pinned = `${cleanPkg}${pinSep}1.0.0`;
-                emit('MCP002', packageNode.startOffset, packageNode.endOffset, `Unpinned "${commandBase}${hasAutoYes ? ' -y' : ''}" package "${pkg}" runs arbitrary latest code on launch. Pin an exact version.`, [
+                const displayPkg = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(pkg)
+                    ? sanitizeUrlForDisplay(pkg)
+                    : redactKnownSecrets(pkg);
+                emit('MCP002', packageNode.startOffset, packageNode.endOffset, `Unpinned "${commandBase}${hasAutoYes ? ' -y' : ''}" package "${displayPkg}" runs arbitrary latest code on launch. Pin an exact version.`, [
                     {
                         title: `Pin package version to "${pinned}"`,
                         isPreferred: true,
@@ -642,7 +674,7 @@ function analyzeServerObject(text, kind, isYaml, defaultTimeoutMs, serverName, s
             continue;
         const s = String(argNode.value ?? '');
         if (SHELL_METACHAR_RE.test(s) && !/^https?:\/\//i.test(s)) {
-            emit('MCP003', argNode.startOffset, argNode.endOffset, `Argument "${s}" contains shell command metacharacters (;, &&, ||, |, \`, $()).`, [], serverName);
+            emit('MCP003', argNode.startOffset, argNode.endOffset, `Server "${serverName}" passes an argument containing shell command metacharacters (;, &&, ||, |, \`, $()).`, [], serverName);
         }
     }
     // MCP010 (broad filesystem) & MCP011 (hardcoded machine path) & MCP014 (TLS bypass args) & MCP001/007 on args
@@ -652,7 +684,10 @@ function analyzeServerObject(text, kind, isYaml, defaultTimeoutMs, serverName, s
         const s = String(node.value ?? '');
         const lower = s.trim().toLowerCase();
         if (BROAD_FS_ARGS.has(lower) || /(?:^|[\\/])\.\.[\\/]\.\.(?:[\\/]|$)/.test(s)) {
-            emit('MCP010', node.startOffset, node.endOffset, `Overly broad filesystem path "${s}" in ${label}. Restrict MCP access to \${workspaceFolder}.`, [
+            const pathDesc = BROAD_FS_ARGS.has(lower)
+                ? `Overly broad filesystem path "${s}" in ${label}.`
+                : `Overly broad filesystem traversal path in ${label}.`;
+            emit('MCP010', node.startOffset, node.endOffset, `${pathDesc} Restrict MCP access to \${workspaceFolder}.`, [
                 {
                     title: 'Restrict path to "${workspaceFolder}"',
                     isPreferred: true,
@@ -669,7 +704,7 @@ function analyzeServerObject(text, kind, isYaml, defaultTimeoutMs, serverName, s
         }
         if (PERSONAL_PATH_RE.test(s)) {
             const replaced = s.replace(/^(?:\/Users\/[^/]+|\/home\/[^/]+|[A-Za-z]:[\\/]Users[\\/][^\\/]+)/, '${workspaceFolder}');
-            emit('MCP011', node.startOffset, node.endOffset, `Hardcoded personal absolute path "${s}" in ${label} breaks on other machines.`, [
+            emit('MCP011', node.startOffset, node.endOffset, `Hardcoded personal absolute path "${redactKnownSecrets(s)}" in ${label} breaks on other machines.`, [
                 {
                     title: 'Replace personal path prefix with "${workspaceFolder}"',
                     isPreferred: true,
@@ -740,7 +775,8 @@ function analyzeServerObject(text, kind, isYaml, defaultTimeoutMs, serverName, s
             // May contain ${env:...} placeholder; check protocol heuristically
             if (/^http:\/\/(?!localhost\b|127\.0\.0\.1\b|\[::1\]|0\.0\.0\.0\b)/i.test(rawUrl)) {
                 const httpsUrl = rawUrl.replace(/^http:\/\//i, 'https://');
-                emit('MCP008', urlProp.value.startOffset, urlProp.value.endOffset, `Plaintext HTTP remote MCP endpoint "${rawUrl}". Upgrade to HTTPS.`, [
+                const safeUrl = sanitizeUrlForDisplay(rawUrl);
+                emit('MCP008', urlProp.value.startOffset, urlProp.value.endOffset, `Plaintext HTTP remote MCP endpoint "${safeUrl}". Upgrade to HTTPS.`, [
                     {
                         title: 'Upgrade endpoint to HTTPS',
                         isPreferred: true,
@@ -758,7 +794,8 @@ function analyzeServerObject(text, kind, isYaml, defaultTimeoutMs, serverName, s
         if (parsedUrl) {
             if (parsedUrl.protocol === 'http:' && !isLocalhostHost(parsedUrl.hostname)) {
                 const httpsUrl = rawUrl.replace(/^http:\/\//i, 'https://');
-                emit('MCP008', urlProp.value.startOffset, urlProp.value.endOffset, `Plaintext HTTP remote MCP endpoint "${rawUrl}" exposes tool traffic and tokens on the wire.`, [
+                const safeUrl = sanitizeUrlForDisplay(rawUrl);
+                emit('MCP008', urlProp.value.startOffset, urlProp.value.endOffset, `Plaintext HTTP remote MCP endpoint "${safeUrl}" exposes tool traffic and tokens on the wire.`, [
                     {
                         title: 'Upgrade endpoint to HTTPS',
                         isPreferred: true,

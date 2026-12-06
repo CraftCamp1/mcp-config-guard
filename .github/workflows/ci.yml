@@ -57,7 +57,7 @@ jobs:
             const assert = require("node:assert/strict");
             const sarif = JSON.parse(fs.readFileSync("mcp-config-guard.sarif", "utf8"));
             assert.equal(sarif.version, "2.1.0");
-            assert.equal(sarif.runs[0].tool.driver.version, "1.1.1");
+            assert.equal(sarif.runs[0].tool.driver.version, "1.1.2");
             assert.equal(sarif.runs[0].tool.driver.rules.length, 16);
             assert.ok(sarif.runs[0].results.length >= 6);
             console.log("SARIF verified:", sarif.runs[0].results.length, "results");

@@ -1,5 +1,5 @@
 import { AnalyzeOptions, ConfigKind, ScanResult } from './types';
-export declare const TOOL_VERSION = "1.1.1";
+export declare const TOOL_VERSION = "1.1.2";
 export declare const DEFAULT_IGNORED_DIRS: ReadonlySet<string>;
 export interface DiscoveredFile {
     filePath: string;
