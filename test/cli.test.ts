@@ -401,6 +401,11 @@ describe('CLI end-to-end execution (node dist/cli.js)', () => {
       }
       const atsServer = VERIFIED_APIFY_SERVERS.find((x) => x.slug === 'ats-career-jobs-mcp');
       assert.deepEqual(atsServer?.storeCategories, ['JOBS', 'DEVELOPER_TOOLS', 'AUTOMATION']);
+      const mobileServer = VERIFIED_APIFY_SERVERS.find((x) => x.slug === 'mobile-app-store-intel');
+      assert.equal(mobileServer?.title, 'App Store & Google Play Scraper: Reviews, Charts, iOS & ASO');
+      assert.deepEqual(mobileServer?.storeCategories, ['DEVELOPER_TOOLS', 'ECOMMERCE', 'AUTOMATION']);
+      const extServer = STAGED_WAVE2_APIFY_SERVERS.find((x) => x.slug === 'extension-plugin-intel');
+      assert.equal(extServer?.title, 'Chrome Web Store Scraper: Extensions, Firefox, VS Code & WP');
 
       // Test GitHub Action entrypoint (src/action.ts) across all 4 PR MCP config targets
       fs.mkdirSync(path.join(tmp, '.cursor'), { recursive: true });

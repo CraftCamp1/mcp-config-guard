@@ -87,9 +87,9 @@ export const VERIFIED_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
   },
   {
     slug: 'mobile-app-store-intel',
-    title: 'App Store Reviews & Google Play Scraper: iOS/Android & ASO',
+    title: 'App Store & Google Play Scraper: Reviews, Charts, iOS & ASO',
     category: 'App Store Analytics',
-    storeCategories: ['DEVELOPER_TOOLS', 'LEAD_GENERATION', 'SEO_TOOLS'],
+    storeCategories: ['DEVELOPER_TOOLS', 'ECOMMERCE', 'AUTOMATION'],
     pricing: '$0 start fee · $0.0015/app FREE ($0.0006 GOLD+)',
     description:
       'Scrape Apple App Store & Google Play apps, ASO keyword rankings, top free/paid/grossing charts, metadata, ratings & user reviews — no API key. $0 start, $0.20/1K reviews.',
@@ -193,7 +193,7 @@ export const STAGED_WAVE2_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
   },
   {
     slug: 'extension-plugin-intel',
-    title: 'Chrome Extension Scraper: Web Store, Firefox, VS Code & WP',
+    title: 'Chrome Web Store Scraper: Extensions, Firefox, VS Code & WP',
     category: 'Marketplace Intel',
     storeCategories: ['DEVELOPER_TOOLS', 'AUTOMATION', 'ECOMMERCE'],
     pricing: '$0 start fee · $0.0015/listing FREE ($0.0006 GOLD+)',

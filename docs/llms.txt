@@ -38,7 +38,7 @@ All 10 Wave 1–2 servers run pure-HTTP at 256MB RAM with $0 Actor start fee (pa
    Console Run: https://console.apify.com/actors/W564ZQxxanExzD14D/input
    Endpoint: https://mcp.apify.com/?tools=salmon_chaparral/seo-llms-auditor
    Pricing: $0 start fee · $4.00/1K pages FREE ($0.0018/page GOLD+)
-5. App Store Reviews & Google Play Scraper: iOS/Android & ASO: https://apify.com/salmon_chaparral/mobile-app-store-intel
+5. App Store & Google Play Scraper: Reviews, Charts, iOS & ASO: https://apify.com/salmon_chaparral/mobile-app-store-intel
    Console Run: https://console.apify.com/actors/Btx9uMGL3PJlYNTKj/input
    Endpoint: https://mcp.apify.com/?tools=salmon_chaparral/mobile-app-store-intel
    Pricing: $0 start fee · $0.20/1K reviews · $0.0006/app GOLD+
@@ -58,7 +58,7 @@ All 10 Wave 1–2 servers run pure-HTTP at 256MB RAM with $0 Actor start fee (pa
    Console Run: https://console.apify.com/actors/RbxjFNTfSaP4g1bPA/input
    Endpoint: https://mcp.apify.com/?tools=salmon_chaparral/substack-podcast-intel
    Pricing: $0 start fee · $0.80/1K posts · $0.001/creator GOLD+
-10. Chrome Extension Scraper: Web Store, Firefox, VS Code & WP: https://apify.com/salmon_chaparral/extension-plugin-intel
+10. Chrome Web Store Scraper: Extensions, Firefox, VS Code & WP: https://apify.com/salmon_chaparral/extension-plugin-intel
     Console Run: https://console.apify.com/actors/lqy7ad8dPDMPsAHWm/input
     Endpoint: https://mcp.apify.com/?tools=salmon_chaparral/extension-plugin-intel
     Pricing: $0 start fee · $0.30/1K reviews · $0.0006/listing GOLD+
