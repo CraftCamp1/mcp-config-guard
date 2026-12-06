@@ -7,6 +7,7 @@ export interface VerifiedApifyServer {
     oauthUrl: string;
     standbyUrl: string;
     storeUrl: string;
+    consoleUrl: string;
     tools: readonly string[];
     wave: 1 | 2;
     status: 'live' | 'staged';

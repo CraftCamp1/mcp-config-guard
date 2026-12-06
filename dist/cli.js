@@ -111,6 +111,9 @@ function formatServersTable(includeStaged) {
         lines.push(`  Pricing:        ${s.pricing}`);
         lines.push(`  OAuth Endpoint: ${s.oauthUrl}`);
         lines.push(`  Claude Code:    ${(0, catalog_1.buildClaudeCodeAddCommand)(s)}`);
+        if (s.consoleUrl !== s.storeUrl) {
+            lines.push(`  Console Run:    ${s.consoleUrl}`);
+        }
         lines.push(`  Store / Docs:   ${s.storeUrl}`);
         lines.push(`  Tools:          ${s.tools.join(', ')}`);
     }

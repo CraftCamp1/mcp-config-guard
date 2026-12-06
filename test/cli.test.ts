@@ -383,13 +383,18 @@ describe('CLI end-to-end execution (node dist/cli.js)', () => {
         ...VERIFIED_APIFY_SERVERS.filter((x) => x.slug !== 'apify-mcp-all'),
         ...STAGED_WAVE2_APIFY_SERVERS,
       ]) {
+        assert.match(s.consoleUrl, /^https:\/\/console\.apify\.com\/actors\/[A-Za-z0-9]+\/input$/);
+        assert.ok(serversOut.includes(s.consoleUrl), `servers output missing consoleUrl for ${s.slug}`);
         assert.ok(pagesHtml.includes(s.slug), `docs/index.html missing ${s.slug}`);
+        assert.ok(pagesHtml.includes(s.consoleUrl), `docs/index.html missing consoleUrl for ${s.slug}`);
         assert.ok(
           pagesHtml.includes(`https://craftcamp1.github.io/apify-mcp-servers/servers/${s.slug}.html`),
           `docs/index.html missing Docs & Tools link for ${s.slug}`
         );
         assert.ok(llmsTxt.includes(s.oauthUrl), `docs/llms.txt missing ${s.oauthUrl}`);
+        assert.ok(llmsTxt.includes(s.consoleUrl), `docs/llms.txt missing consoleUrl for ${s.slug}`);
         assert.ok(readmeMd.includes(s.oauthUrl), `README.md missing ${s.oauthUrl}`);
+        assert.ok(readmeMd.includes(s.consoleUrl), `README.md missing consoleUrl for ${s.slug}`);
       }
 
       // Test GitHub Action entrypoint (src/action.ts) across all 4 PR MCP config targets
@@ -494,6 +499,7 @@ describe('CLI end-to-end execution (node dist/cli.js)', () => {
         ...STAGED_WAVE2_APIFY_SERVERS,
       ]) {
         assert.ok(summaryMd.includes(s.title), `Step summary missing buyer-first title: ${s.title}`);
+        assert.ok(summaryMd.includes(s.consoleUrl), `Step summary missing consoleUrl: ${s.consoleUrl}`);
         assert.ok(summaryMd.includes(s.oauthUrl), `Step summary missing OAuth URL: ${s.oauthUrl}`);
       }
 

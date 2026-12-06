@@ -159,9 +159,9 @@ function buildStepSummaryMarkdown(result, options = {}) {
     }
     if (includeRecommendations) {
         const liveServers = getLiveIndividualApifyServers();
-        lines.push('<details>', '<summary>Verified $0-Start Hosted Apify MCP Servers (0 Warnings · Streamable HTTP + OAuth 2.1)</summary>', '', `Need production MCP servers that pass all 16 MCP Config Guard rules out of the box (no local binaries, no hardcoded secrets, **$0 Actor start fee**, $5/mo free Apify credit)? Browse [${catalog_1.APIFY_HUB_URL}](${catalog_1.APIFY_HUB_URL}) or scaffold all 10 with \`npx -y github:CraftCamp1/mcp-config-guard init --target cursor --servers all-10\`:`, '', '| Hosted MCP Server | Pricing ($0 Start) | OAuth 2.1 Endpoint |', '| :--- | :--- | :--- |');
+        lines.push('<details>', '<summary>Verified $0-Start Hosted Apify MCP Servers (0 Warnings · Streamable HTTP + OAuth 2.1)</summary>', '', `Need production MCP servers that pass all 16 MCP Config Guard rules out of the box (no local binaries, no hardcoded secrets, **$0 Actor start fee**, $5/mo free Apify credit)? Browse [${catalog_1.APIFY_HUB_URL}](${catalog_1.APIFY_HUB_URL}) or scaffold all 10 with \`npx -y github:CraftCamp1/mcp-config-guard init --target cursor --servers all-10\`:`, '', '| Hosted MCP Server | Pricing ($0 Start) | 1-Click Console Run | OAuth 2.1 Endpoint |', '| :--- | :--- | :--- | :--- |');
         for (const srv of liveServers) {
-            lines.push(`| [${escapeMarkdownCell(srv.title)}](${srv.storeUrl}) | ${escapeMarkdownCell(srv.pricing)} | \`${srv.oauthUrl}\` |`);
+            lines.push(`| [${escapeMarkdownCell(srv.title)}](${srv.storeUrl}) | ${escapeMarkdownCell(srv.pricing)} | [Run in Console →](${srv.consoleUrl}) | \`${srv.oauthUrl}\` |`);
         }
         lines.push('', '</details>', '');
     }

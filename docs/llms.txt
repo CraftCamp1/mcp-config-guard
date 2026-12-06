@@ -5,7 +5,7 @@
 ## Quick Links
 - Documentation & Interactive Config Builder: https://craftcamp1.github.io/mcp-config-guard/
 - GitHub Repository: https://github.com/CraftCamp1/mcp-config-guard
-- Reusable GitHub Action (`v1.1.0` / `@v1`): `uses: CraftCamp1/mcp-config-guard@v1` (scans `.cursor/mcp.json`, `.vscode/mcp.json`, `.mcp.json`, `claude_desktop_config.json`, `mcp.yaml`, `AGENTS.md`, `.cursorrules` with PR annotations, Step Summary & SARIF 2.1.0)
+- Reusable GitHub Action (`v1.1.2` / `@v1`): `uses: CraftCamp1/mcp-config-guard@v1` (scans `.cursor/mcp.json`, `.vscode/mcp.json`, `.mcp.json`, `claude_desktop_config.json`, `mcp.yaml`, `AGENTS.md`, `.cursorrules` with PR annotations, Step Summary & SARIF 2.1.0)
 - VSIX Release (v1.0.0): https://github.com/CraftCamp1/mcp-config-guard/releases/tag/v1.0.0
 - Hosted Apify MCP Directory Hub: https://craftcamp1.github.io/apify-mcp-servers/
 - Hosted Apify MCP Full Tool Schemas: https://craftcamp1.github.io/apify-mcp-servers/llms-full.txt
@@ -22,34 +22,44 @@
 ## Live Verified Hosted Apify MCP Servers (10 Live, $0 Start Fee, OAuth 2.1 Streamable HTTP)
 All 10 Wave 1–2 servers run pure-HTTP at 256MB RAM with $0 Actor start fee (pay per result only; $5/mo free Apify credit; failed/unreachable targets free).
 
-1. Career Site ATS Jobs Scraper: Greenhouse, Lever, Ashby (MCP): https://apify.com/salmon_chaparral/ats-career-jobs-mcp
+1. ATS Jobs Scraper & API — Greenhouse, Lever, Ashby & Workable: https://apify.com/salmon_chaparral/ats-career-jobs-mcp
+   Console Run: https://console.apify.com/actors/aD85ep1wmsQuhOzfv/input
    Endpoint: https://mcp.apify.com/?tools=salmon_chaparral/ats-career-jobs-mcp
    Pricing: $0 start fee · $1.50/1K jobs FREE ($0.0008/job GOLD+)
-2. Domain Enricher & Contact Scraper: Emails, DNS & Tech (MCP): https://apify.com/salmon_chaparral/domain-contact-tech-enricher
+2. Domain Enricher & Email Finder: Contacts, DNS & Tech Stack: https://apify.com/salmon_chaparral/domain-contact-tech-enricher
+   Console Run: https://console.apify.com/actors/ueoAuiJgX2e8HRrfR/input
    Endpoint: https://mcp.apify.com/?tools=salmon_chaparral/domain-contact-tech-enricher
    Pricing: $0 start fee · $2.50/1K domains FREE ($0.0012/domain GOLD+)
-3. Shopify Store Scraper: Leads, Apps, Products & Emails (MCP): https://apify.com/salmon_chaparral/shopify-store-intel
+3. Shopify Store Scraper: Products, Apps, Leads & Emails API: https://apify.com/salmon_chaparral/shopify-store-intel
+   Console Run: https://console.apify.com/actors/BQjxwAVGyzqRGfzzz/input
    Endpoint: https://mcp.apify.com/?tools=salmon_chaparral/shopify-store-intel
    Pricing: $0 start fee · $0.50/1K products · $0.0015/store GOLD+
-4. llms.txt & AI Crawler Checker: SEO, GEO & AEO Audit (MCP): https://apify.com/salmon_chaparral/seo-llms-auditor
+4. llms.txt & AI Crawler Checker: Technical SEO & GEO Auditor: https://apify.com/salmon_chaparral/seo-llms-auditor
+   Console Run: https://console.apify.com/actors/W564ZQxxanExzD14D/input
    Endpoint: https://mcp.apify.com/?tools=salmon_chaparral/seo-llms-auditor
    Pricing: $0 start fee · $4.00/1K pages FREE ($0.0018/page GOLD+)
-5. App Store & Google Play Scraper: Reviews, Charts & ASO (MCP): https://apify.com/salmon_chaparral/mobile-app-store-intel
+5. App Store Reviews & Google Play Scraper: iOS/Android & ASO: https://apify.com/salmon_chaparral/mobile-app-store-intel
+   Console Run: https://console.apify.com/actors/Btx9uMGL3PJlYNTKj/input
    Endpoint: https://mcp.apify.com/?tools=salmon_chaparral/mobile-app-store-intel
    Pricing: $0 start fee · $0.20/1K reviews · $0.0006/app GOLD+
-6. Google News & RSS Feed Scraper: Articles to Markdown (MCP): https://apify.com/salmon_chaparral/news-rss-article-mcp
+6. Google News & RSS News Scraper: Feeds & Articles to Markdown: https://apify.com/salmon_chaparral/news-rss-article-mcp
+   Console Run: https://console.apify.com/actors/oBbjL4OeFidiDIYZQ/input
    Endpoint: https://mcp.apify.com/?tools=salmon_chaparral/news-rss-article-mcp
    Pricing: $0 start fee · $0.50/1K items FREE ($0.0002/item GOLD+)
-7. Polymarket & Kalshi Prediction Market Scraper: Odds (MCP): https://apify.com/salmon_chaparral/prediction-markets-mcp
+7. Polymarket & Kalshi Scraper: Prediction Markets Odds & API: https://apify.com/salmon_chaparral/prediction-markets-mcp
+   Console Run: https://console.apify.com/actors/SrOg1wbukRC3KGGaz/input
    Endpoint: https://mcp.apify.com/?tools=salmon_chaparral/prediction-markets-mcp
    Pricing: $0 start fee · $1.00/1K markets FREE ($0.0004/market GOLD+)
-8. SEC EDGAR Filings Scraper: 10-K, XBRL, Form 4 & D (MCP): https://apify.com/salmon_chaparral/sec-edgar-filings-mcp
+8. SEC EDGAR Filings Scraper: 10-K, 8-K, XBRL, Form 4 & Form D: https://apify.com/salmon_chaparral/sec-edgar-filings-mcp
+   Console Run: https://console.apify.com/actors/MUnpYGUk252SXAgrV/input
    Endpoint: https://mcp.apify.com/?tools=salmon_chaparral/sec-edgar-filings-mcp
    Pricing: $0 start fee · $2.00/1K filings FREE ($0.0008/filing GOLD+)
-9. Substack Scraper & Apple Podcasts: Posts, RSS & Emails (MCP): https://apify.com/salmon_chaparral/substack-podcast-intel
+9. Substack Scraper & Podcast Scraper: Posts, RSS & Host Emails: https://apify.com/salmon_chaparral/substack-podcast-intel
+   Console Run: https://console.apify.com/actors/RbxjFNTfSaP4g1bPA/input
    Endpoint: https://mcp.apify.com/?tools=salmon_chaparral/substack-podcast-intel
    Pricing: $0 start fee · $0.80/1K posts · $0.001/creator GOLD+
-10. Chrome Extension Scraper — Firefox, VS Code & WP (MCP): https://apify.com/salmon_chaparral/extension-plugin-intel
+10. Chrome Extension Scraper: Web Store, Firefox, VS Code & WP: https://apify.com/salmon_chaparral/extension-plugin-intel
+    Console Run: https://console.apify.com/actors/lqy7ad8dPDMPsAHWm/input
     Endpoint: https://mcp.apify.com/?tools=salmon_chaparral/extension-plugin-intel
     Pricing: $0 start fee · $0.30/1K reviews · $0.0006/listing GOLD+
 

@@ -159,12 +159,12 @@ export function buildStepSummaryMarkdown(
       '',
       `Need production MCP servers that pass all 16 MCP Config Guard rules out of the box (no local binaries, no hardcoded secrets, **$0 Actor start fee**, $5/mo free Apify credit)? Browse [${APIFY_HUB_URL}](${APIFY_HUB_URL}) or scaffold all 10 with \`npx -y github:CraftCamp1/mcp-config-guard init --target cursor --servers all-10\`:`,
       '',
-      '| Hosted MCP Server | Pricing ($0 Start) | OAuth 2.1 Endpoint |',
-      '| :--- | :--- | :--- |'
+      '| Hosted MCP Server | Pricing ($0 Start) | 1-Click Console Run | OAuth 2.1 Endpoint |',
+      '| :--- | :--- | :--- | :--- |'
     );
     for (const srv of liveServers) {
       lines.push(
-        `| [${escapeMarkdownCell(srv.title)}](${srv.storeUrl}) | ${escapeMarkdownCell(srv.pricing)} | \`${srv.oauthUrl}\` |`
+        `| [${escapeMarkdownCell(srv.title)}](${srv.storeUrl}) | ${escapeMarkdownCell(srv.pricing)} | [Run in Console →](${srv.consoleUrl}) | \`${srv.oauthUrl}\` |`
       );
     }
     lines.push('', '</details>', '');
