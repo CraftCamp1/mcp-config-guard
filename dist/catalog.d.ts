@@ -2,6 +2,7 @@ export interface VerifiedApifyServer {
     slug: string;
     title: string;
     category: string;
+    storeCategories?: readonly string[];
     pricing: string;
     description: string;
     oauthUrl: string;

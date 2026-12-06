@@ -2,6 +2,7 @@ export interface VerifiedApifyServer {
   slug: string;
   title: string;
   category: string;
+  storeCategories?: readonly string[];
   pricing: string;
   description: string;
   oauthUrl: string;
@@ -24,6 +25,7 @@ export const VERIFIED_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
     slug: 'ats-career-jobs-mcp',
     title: 'ATS Jobs Scraper & API — Greenhouse, Lever, Ashby & Workable',
     category: 'Recruiting & Jobs',
+    storeCategories: ['JOBS', 'DEVELOPER_TOOLS', 'AUTOMATION'],
     pricing: '$0 start fee · $0.0015/job FREE ($0.0008 GOLD+)',
     description:
       'Scrape live open jobs from Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee, Teamtailor & JSON-LD — auto-detects ATS with no API key. $0 start, $1.50/1K jobs.',
@@ -37,8 +39,9 @@ export const VERIFIED_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
   },
   {
     slug: 'domain-contact-tech-enricher',
-    title: 'Domain Enricher & Email Finder: Contacts, DNS & Tech Stack',
+    title: 'Domain & Company Enricher: Emails, Phones, DNS & Tech',
     category: 'Lead Gen & Enrichment',
+    storeCategories: ['LEAD_GENERATION', 'BUSINESS', 'SEO_TOOLS'],
     pricing: '$0 start fee · $0.0025/domain FREE ($0.0012 GOLD+)',
     description:
       'Bulk domain & lead enrichment: extract B2B emails, phones, social links, DNS MX/SPF/DMARC deliverability hygiene & 70+ tech stack signals — no API key. $0 start, $2.50/1K domains.',
@@ -52,8 +55,9 @@ export const VERIFIED_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
   },
   {
     slug: 'shopify-store-intel',
-    title: 'Shopify Store Scraper: Products, Apps, Leads & Emails API',
+    title: 'Shopify Store Leads Scraper: Products, Apps, Emails & API',
     category: 'E-commerce',
+    storeCategories: ['ECOMMERCE', 'LEAD_GENERATION', 'AUTOMATION'],
     pricing: '$0 start fee · $0.003/store FREE ($0.0015 GOLD+)',
     description:
       'Scrape any Shopify store for B2B leads, product catalogs, variant prices, inventory, store emails & 130+ installed Shopify apps & pixels — no API key. $0 start, $0.50/1K products.',
@@ -67,8 +71,9 @@ export const VERIFIED_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
   },
   {
     slug: 'seo-llms-auditor',
-    title: 'llms.txt & AI Crawler Checker: Technical SEO & GEO Auditor',
+    title: 'llms.txt & AI Crawler Checker: GPTBot, ClaudeBot, Readiness',
     category: 'SEO & AI Readiness',
+    storeCategories: ['SEO_TOOLS', 'AI', 'DEVELOPER_TOOLS'],
     pricing: '$0 start fee · $0.004/page FREE ($0.0018 GOLD+)',
     description:
       'Check GPTBot, ClaudeBot, PerplexityBot & OAI-SearchBot access and bulk-audit llms.txt, robots.txt, XML sitemaps, canonicals & JSON-LD for SEO, GEO & AEO — no API key. $0 start, $4/1K pages.',
@@ -84,6 +89,7 @@ export const VERIFIED_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
     slug: 'mobile-app-store-intel',
     title: 'App Store Reviews & Google Play Scraper: iOS/Android & ASO',
     category: 'App Store Analytics',
+    storeCategories: ['DEVELOPER_TOOLS', 'LEAD_GENERATION', 'SEO_TOOLS'],
     pricing: '$0 start fee · $0.0015/app FREE ($0.0006 GOLD+)',
     description:
       'Scrape Apple App Store & Google Play apps, ASO keyword rankings, top free/paid/grossing charts, metadata, ratings & user reviews — no API key. $0 start, $0.20/1K reviews.',
@@ -125,6 +131,7 @@ export const STAGED_WAVE2_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
     slug: 'news-rss-article-mcp',
     title: 'Google News & RSS News Scraper: Feeds & Articles to Markdown',
     category: 'News & Content',
+    storeCategories: ['NEWS', 'SEO_TOOLS', 'AUTOMATION'],
     pricing: '$0 start fee · $0.0005/item FREE ($0.0002 GOLD+)',
     description:
       'Scrape Google News by keyword, aggregate RSS/Atom/JSON feeds, search Hacker News & extract clean full-text Markdown article bodies — no API key. $0 start, $0.50/1K news items.',
@@ -140,6 +147,7 @@ export const STAGED_WAVE2_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
     slug: 'prediction-markets-mcp',
     title: 'Polymarket & Kalshi Scraper: Prediction Markets Odds & API',
     category: 'Markets & Finance',
+    storeCategories: ['DEVELOPER_TOOLS', 'AUTOMATION', 'NEWS'],
     pricing: '$0 start fee · $0.001/market FREE ($0.0004 GOLD+)',
     description:
       'Get live prediction market odds from Polymarket, Kalshi, Manifold & Metaculus — YES/NO prices, implied probability, L2 orderbooks & arbitrage spreads, no API key. $0 start, $1.00/1K markets.',
@@ -155,6 +163,7 @@ export const STAGED_WAVE2_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
     slug: 'sec-edgar-filings-mcp',
     title: 'SEC EDGAR Filings Scraper: 10-K, 8-K, XBRL, Form 4 & Form D',
     category: 'Financial Filings',
+    storeCategories: ['BUSINESS', 'LEAD_GENERATION', 'DEVELOPER_TOOLS'],
     pricing: '$0 start fee · $0.002/filing FREE ($0.0008 GOLD+)',
     description:
       'Scrape official SEC EDGAR 10-K, 10-Q & 8-K filings, normalized XBRL financial statements, Form 4 insider trades & Form D startup funding leads — no API key. $0 start, $2.00/1K filings.',
@@ -170,6 +179,7 @@ export const STAGED_WAVE2_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
     slug: 'substack-podcast-intel',
     title: 'Substack Scraper & Podcast Scraper: Posts, RSS & Host Emails',
     category: 'Media & Creators',
+    storeCategories: ['NEWS', 'SOCIAL_MEDIA', 'LEAD_GENERATION'],
     pricing: '$0 start fee · $0.0025/creator FREE ($0.001 GOLD+)',
     description:
       'Scrape Substack newsletters & full Markdown posts plus Apple Podcasts top charts, listener reviews, RSS episodes & verified podcast host contact emails — no API key. $0 start, $0.80/1K posts.',
@@ -185,6 +195,7 @@ export const STAGED_WAVE2_APIFY_SERVERS: readonly VerifiedApifyServer[] = [
     slug: 'extension-plugin-intel',
     title: 'Chrome Extension Scraper: Web Store, Firefox, VS Code & WP',
     category: 'Marketplace Intel',
+    storeCategories: ['DEVELOPER_TOOLS', 'AUTOMATION', 'ECOMMERCE'],
     pricing: '$0 start fee · $0.0015/listing FREE ($0.0006 GOLD+)',
     description:
       'Scrape Chrome Web Store extensions, Firefox Add-ons (AMO), VS Code Marketplace & WordPress.org plugins: user counts, ratings, versions & user reviews — no API key. $0 start, $0.30/1K reviews.',

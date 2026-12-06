@@ -393,9 +393,14 @@ describe('CLI end-to-end execution (node dist/cli.js)', () => {
         );
         assert.ok(llmsTxt.includes(s.oauthUrl), `docs/llms.txt missing ${s.oauthUrl}`);
         assert.ok(llmsTxt.includes(s.consoleUrl), `docs/llms.txt missing consoleUrl for ${s.slug}`);
+        assert.ok(llmsTxt.includes(s.title), `docs/llms.txt missing live title for ${s.slug}`);
         assert.ok(readmeMd.includes(s.oauthUrl), `README.md missing ${s.oauthUrl}`);
         assert.ok(readmeMd.includes(s.consoleUrl), `README.md missing consoleUrl for ${s.slug}`);
+        assert.ok(readmeMd.includes(s.title), `README.md missing live title for ${s.slug}`);
+        assert.ok(pagesHtml.includes(s.title), `docs/index.html missing live title for ${s.slug}`);
       }
+      const atsServer = VERIFIED_APIFY_SERVERS.find((x) => x.slug === 'ats-career-jobs-mcp');
+      assert.deepEqual(atsServer?.storeCategories, ['JOBS', 'DEVELOPER_TOOLS', 'AUTOMATION']);
 
       // Test GitHub Action entrypoint (src/action.ts) across all 4 PR MCP config targets
       fs.mkdirSync(path.join(tmp, '.cursor'), { recursive: true });
