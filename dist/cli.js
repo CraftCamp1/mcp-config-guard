@@ -121,7 +121,7 @@ function formatServersTable(includeStaged) {
 }
 function requireValue(argv, idx, flag) {
     const value = argv[idx + 1];
-    if (!value || value.startsWith('-')) {
+    if (!value?.trim() || value.startsWith('-')) {
         throw new Error(`Missing value for ${flag}`);
     }
     return value;
@@ -300,6 +300,7 @@ function runScanCommand(argv, io) {
     }
     const result = (0, scanner_1.scanTargets)(targets, {
         cwd: io.cwd,
+        reportPaths: [outputPath, sarifOutPath].filter((p) => !!p),
         fix,
         disabledRules,
         defaultTimeoutMs: timeoutMs,

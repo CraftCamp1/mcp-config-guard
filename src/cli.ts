@@ -103,7 +103,7 @@ function formatServersTable(includeStaged?: boolean): string {
 
 function requireValue(argv: readonly string[], idx: number, flag: string): string {
   const value = argv[idx + 1];
-  if (!value || value.startsWith('-')) {
+  if (!value?.trim() || value.startsWith('-')) {
     throw new Error(`Missing value for ${flag}`);
   }
   return value;
@@ -277,6 +277,7 @@ function runScanCommand(argv: readonly string[], io: CliIo): number {
 
   const result = scanTargets(targets, {
     cwd: io.cwd,
+    reportPaths: [outputPath, sarifOutPath].filter((p): p is string => !!p),
     fix,
     disabledRules,
     defaultTimeoutMs: timeoutMs,

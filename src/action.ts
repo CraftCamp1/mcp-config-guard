@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import {
@@ -44,14 +45,12 @@ export function formatWorkflowAnnotations(result: ScanResult): string {
       const line = f.range.start.line + 1;
       const endLine = Math.max(line, f.range.end.line + 1);
       const col = f.range.start.character + 1;
-      const endCol = Math.max(col, f.range.end.character + 1);
       const title = `${f.ruleId}: ${f.title}`;
       const props = [
         `file=${escapeWorkflowProperty(file.relativePath)}`,
         `line=${line}`,
         `endLine=${endLine}`,
-        `col=${col}`,
-        `endColumn=${endCol}`,
+        ...(line === endLine ? [`col=${col}`, `endColumn=${Math.max(col, f.range.end.character + 1)}`] : []),
         `title=${escapeWorkflowProperty(title)}`,
       ].join(',');
       lines.push(`::${cmd} ${props}::${escapeWorkflowData(f.message)}`);
@@ -76,7 +75,7 @@ function getLiveIndividualApifyServers(): readonly VerifiedApifyServer[] {
 }
 
 function escapeMarkdownCell(value: string): string {
-  return value.replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+  return value.replace(/[\r\n]+/g, ' ').replace(/[\\|`\[\]<>]/g, '\\$&');
 }
 
 function hasFixableFinding(findings: readonly Finding[]): boolean {
@@ -110,7 +109,7 @@ export function buildStepSummaryMarkdown(
   ];
 
   if (options.sarifFile) {
-    lines.push(`SARIF 2.1.0 report written to \`${options.sarifFile}\`.`, '');
+    lines.push(`SARIF 2.1.0 report written to \`${escapeMarkdownCell(options.sarifFile)}\`.`, '');
   }
 
   if (result.files.length > 0) {
@@ -215,16 +214,25 @@ export function runGitHubAction(env: NodeJS.ProcessEnv = process.env): number {
   const writeStepSummary = parseBoolInput(env.INPUT_STEP_SUMMARY, true);
   const includeRecommendations = parseBoolInput(env.INPUT_RECOMMENDATIONS, true);
   const sarifFile = (env.INPUT_SARIF_FILE ?? '').trim();
+  if (/[\r\n]/.test(sarifFile)) throw new Error('sarif-file must be a single path.');
   const timeoutMs = Number(env.INPUT_TIMEOUT_MS || '30000');
 
   const result = scanTargets(targets, {
     cwd: process.cwd(),
+    reportPaths: sarifFile ? [sarifFile] : [],
     fix,
     disabledRules,
     defaultTimeoutMs: Number.isFinite(timeoutMs) && timeoutMs >= 1000 ? timeoutMs : 30000,
   });
 
-  process.stdout.write(formatScanResult(result, format));
+  // File names and diagnostic text are untrusted workflow input.
+  const report = formatScanResult(result, format);
+  if (/^\s*::|##\[/m.test(report)) {
+    const token = randomUUID();
+    process.stdout.write(`::stop-commands::${token}\n${report}::${token}::\n`);
+  } else {
+    process.stdout.write(report);
+  }
   if (annotate) {
     const annotations = formatWorkflowAnnotations(result);
     if (annotations) {
@@ -264,7 +272,7 @@ if (require.main === module) {
     process.exitCode = runGitHubAction(process.env);
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    process.stderr.write(`::error::MCP Config Guard failed: ${msg}\n`);
+    process.stderr.write(`::error::MCP Config Guard failed: ${escapeWorkflowData(msg)}\n`);
     process.exitCode = 2;
   }
 }

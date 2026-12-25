@@ -10,6 +10,7 @@ export interface ScanOptions extends AnalyzeOptions {
     cwd?: string;
     fix?: boolean;
     ignoredDirs?: ReadonlySet<string>;
+    reportPaths?: readonly string[];
 }
 export declare function discoverFiles(targets: readonly string[], cwd?: string, ignoredDirs?: ReadonlySet<string>): DiscoveredFile[];
 export declare function scanTargets(targets: readonly string[], options?: ScanOptions): ScanResult;

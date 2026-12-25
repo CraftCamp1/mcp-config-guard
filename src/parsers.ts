@@ -1,5 +1,8 @@
 import { ConfigKind, ConfigNode, ConfigProperty, ParseErrorInfo, ParsedConfigDocument, Position, TextRange } from './types';
 
+const MAX_DEPTH = 128;
+type CommentHandler = (start: number, comment: string) => void;
+
 export function buildLineIndex(text: string): number[] {
   const starts = [0];
   for (let i = 0; i < text.length; i++) {
@@ -46,7 +49,7 @@ export function classifyFile(filePath: string): ConfigKind | null {
   const norm = filePath.replace(/\\/g, '/').toLowerCase();
   const base = norm.slice(norm.lastIndexOf('/') + 1);
 
-  if (base === 'agents.md' || base === '.cursorrules' || (norm.includes('/.cursor/rules/') && base.endsWith('.mdc'))) {
+  if (base === 'agents.md' || base === '.cursorrules' || (/(^|\/)\.cursor\/rules\//.test(norm) && base.endsWith('.mdc'))) {
     return 'agent-instructions';
   }
   if (norm.endsWith('/.vscode/mcp.json') || norm === '.vscode/mcp.json') {
@@ -81,9 +84,11 @@ export function classifyFile(filePath: string): ConfigKind | null {
 // Zero-dependency JSON / JSONC AST parser preserving exact offsets & duplicates
 // ============================================================================
 
-export function parseJsonDocument(text: string, allowComments: boolean): ParsedConfigDocument {
+export function parseJsonDocument(text: string, allowComments: boolean, onComment?: CommentHandler): ParsedConfigDocument {
   const errors: ParseErrorInfo[] = [];
   let i = 0;
+  let depth = 0;
+  let exceededDepth = false;
   const n = text.length;
 
   const skipWsAndComments = (): void => {
@@ -98,7 +103,8 @@ export function parseJsonDocument(text: string, allowComments: boolean): ParsedC
         if (next === 47) {
           const start = i;
           i += 2;
-          while (i < n && text.charCodeAt(i) !== 10) i++;
+          while (i < n && text[i] !== '\n' && text[i] !== '\r') i++;
+          if (allowComments) onComment?.(start, text.slice(start, i));
           if (!allowComments) {
             errors.push({
               message: 'Line comments (//) are not valid in strict JSON MCP configs.',
@@ -133,6 +139,8 @@ export function parseJsonDocument(text: string, allowComments: boolean): ParsedC
               startOffset: start,
               endOffset: i,
             });
+          } else {
+            onComment?.(start, text.slice(start, i));
           }
           continue;
         }
@@ -225,6 +233,9 @@ export function parseJsonDocument(text: string, allowComments: boolean): ParsedC
         }
         continue;
       }
+      if (ch.charCodeAt(0) < 32) {
+        errors.push({ message: 'Unescaped control character in JSON string.', startOffset: i, endOffset: i + 1 });
+      }
       out += ch;
       i++;
     }
@@ -248,8 +259,18 @@ export function parseJsonDocument(text: string, allowComments: boolean): ParsedC
     skipWsAndComments();
     if (i >= n) return null;
     const ch = text[i];
-    if (ch === '{') return parseObject();
-    if (ch === '[') return parseArray();
+    if (ch === '{' || ch === '[') {
+      if (depth >= MAX_DEPTH) {
+        errors.push({ message: 'JSON nesting limit exceeded.', startOffset: i, endOffset: i + 1 });
+        exceededDepth = true;
+        i = n;
+        return null;
+      }
+      depth++;
+      const node = ch === '{' ? parseObject() : parseArray();
+      depth--;
+      return node;
+    }
     if (ch === '"') return parseString();
     if (ch === '-' || (ch >= '0' && ch <= '9')) return parseNumber();
     if (text.startsWith('true', i)) {
@@ -340,7 +361,7 @@ export function parseJsonDocument(text: string, allowComments: boolean): ParsedC
     }
     if (i < n && text[i] === ']') {
       i++;
-    } else {
+    } else if (!exceededDepth) {
       errors.push({
         message: 'Unclosed JSON array (missing "]").',
         startOffset: start,
@@ -418,7 +439,7 @@ export function parseJsonDocument(text: string, allowComments: boolean): ParsedC
     }
     if (i < n && text[i] === '}') {
       i++;
-    } else {
+    } else if (!exceededDepth) {
       errors.push({
         message: 'Unclosed JSON object (missing "}").',
         startOffset: start,
@@ -439,6 +460,7 @@ export function parseJsonDocument(text: string, allowComments: boolean): ParsedC
   }
 
   const root = parseValue();
+  if (exceededDepth) return { root: null, errors };
   skipWsAndComments();
   if (i < n) {
     errors.push({
@@ -487,14 +509,18 @@ function stripYamlComment(raw: string): { text: string; unclosedQuote: boolean }
   return { text: raw.trimEnd(), unclosedQuote: inSingle || inDouble };
 }
 
-function parseYamlScalar(rawVal: string, startOffset: number, errors: ParseErrorInfo[]): ConfigNode {
+function parseYamlScalar(rawVal: string, startOffset: number, errors: ParseErrorInfo[], depth: number): ConfigNode {
   const trimmed = rawVal.trim();
   const leadPad = rawVal.length - rawVal.trimStart().length;
   const valStart = startOffset + leadPad;
   const valEnd = valStart + trimmed.length;
 
+  if (depth >= MAX_DEPTH && (trimmed.startsWith('[') || trimmed.startsWith('{'))) {
+    errors.push({ message: 'YAML nesting limit exceeded.', startOffset: valStart, endOffset: valEnd });
+    return { type: 'null', value: null, startOffset: valStart, endOffset: valEnd };
+  }
   if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
-    return parseYamlFlowArray(trimmed, valStart, errors);
+    return parseYamlFlowArray(trimmed, valStart, errors, depth + 1);
   }
   if (trimmed.startsWith('[') && !trimmed.endsWith(']')) {
     errors.push({
@@ -505,7 +531,7 @@ function parseYamlScalar(rawVal: string, startOffset: number, errors: ParseError
     return { type: 'array', items: [], startOffset: valStart, endOffset: valEnd };
   }
   if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
-    return parseYamlFlowObject(trimmed, valStart, errors);
+    return parseYamlFlowObject(trimmed, valStart, errors, depth + 1);
   }
   if (trimmed.startsWith('{') && !trimmed.endsWith('}')) {
     errors.push({
@@ -566,19 +592,19 @@ function splitFlowElements(inner: string): Array<{ text: string; offset: number 
   return out;
 }
 
-function parseYamlFlowArray(raw: string, startOffset: number, errors: ParseErrorInfo[]): ConfigNode {
+function parseYamlFlowArray(raw: string, startOffset: number, errors: ParseErrorInfo[], depth: number): ConfigNode {
   const inner = raw.slice(1, -1);
   const items: ConfigNode[] = [];
   if (inner.trim().length > 0) {
     for (const seg of splitFlowElements(inner)) {
       if (seg.text.trim().length === 0) continue;
-      items.push(parseYamlScalar(seg.text, startOffset + 1 + seg.offset, errors));
+      items.push(parseYamlScalar(seg.text, startOffset + 1 + seg.offset, errors, depth));
     }
   }
   return { type: 'array', items, startOffset, endOffset: startOffset + raw.length };
 }
 
-function parseYamlFlowObject(raw: string, startOffset: number, errors: ParseErrorInfo[]): ConfigNode {
+function parseYamlFlowObject(raw: string, startOffset: number, errors: ParseErrorInfo[], depth: number): ConfigNode {
   const inner = raw.slice(1, -1);
   const properties: ConfigProperty[] = [];
   if (inner.trim().length > 0) {
@@ -600,7 +626,7 @@ function parseYamlFlowObject(raw: string, startOffset: number, errors: ParseErro
       const keyEnd = keyStart + trimmedKey.length;
       const unquotedKey = unquoteYamlKey(trimmedKey);
       const rawVal = seg.text.slice(colonIdx + 1);
-      const valNode = parseYamlScalar(rawVal, startOffset + 1 + seg.offset + colonIdx + 1, errors);
+      const valNode = parseYamlScalar(rawVal, startOffset + 1 + seg.offset + colonIdx + 1, errors, depth);
       properties.push({
         key: unquotedKey,
         keyStart,
@@ -622,7 +648,7 @@ function findYamlColon(s: string): number {
     if (ch === "'" && !inDouble) inSingle = !inSingle;
     else if (ch === '"' && !inSingle && s[i - 1] !== '\\') inDouble = !inDouble;
     else if (ch === ':' && !inSingle && !inDouble) {
-      if (i + 1 === s.length || /\s/.test(s[i + 1])) {
+      if (i + 1 === s.length || /\s/.test(s[i + 1]) || s[i - 1] === '"' || s[i - 1] === "'") {
         return i;
       }
     }
@@ -637,7 +663,7 @@ function unquoteYamlKey(k: string): string {
   return k;
 }
 
-export function parseYamlDocument(text: string): ParsedConfigDocument {
+export function parseYamlDocument(text: string, onComment?: CommentHandler): ParsedConfigDocument {
   const errors: ParseErrorInfo[] = [];
   const lines: YamlLine[] = [];
   let offset = 0;
@@ -659,6 +685,8 @@ export function parseYamlDocument(text: string): ParsedConfigDocument {
     }
 
     const stripped = stripYamlComment(raw);
+    const commentStart = raw.indexOf('#', stripped.text.length);
+    if (commentStart >= 0) onComment?.(lineStart + commentStart, raw.slice(commentStart));
     if (stripped.unclosedQuote) {
       errors.push({
         message: 'Unterminated quoted string in YAML.',
@@ -692,14 +720,26 @@ export function parseYamlDocument(text: string): ParsedConfigDocument {
     return { root: null, errors };
   }
 
+  if (lines.length === 1 && /^[{\[]/.test(lines[0].content)) {
+    return { root: parseYamlScalar(lines[0].content, lines[0].contentStart, errors, 0), errors };
+  }
+
   let cursor = 0;
+  let depth = 0;
 
   const parseBlock = (minIndent: number): ConfigNode => {
     const first = lines[cursor];
-    if (first.content === '-' || first.content.startsWith('- ')) {
-      return parseSequence(first.indent);
+    if (depth >= MAX_DEPTH) {
+      errors.push({ message: 'YAML nesting limit exceeded.', startOffset: first.contentStart, endOffset: first.lineEnd });
+      cursor = lines.length;
+      return { type: 'null', value: null, startOffset: first.contentStart, endOffset: first.lineEnd };
     }
-    return parseMapping(minIndent);
+    depth++;
+    const node = first.content === '-' || first.content.startsWith('- ')
+      ? parseSequence(first.indent)
+      : parseMapping(minIndent);
+    depth--;
+    return node;
   };
 
   const parseSequence = (seqIndent: number): ConfigNode => {
@@ -718,7 +758,7 @@ export function parseYamlDocument(text: string): ParsedConfigDocument {
       cursor++;
 
       if (rest.trim().length > 0) {
-        const node = parseYamlScalar(rest, restStart, errors);
+        const node = parseYamlScalar(rest, restStart, errors, depth);
         items.push(node);
         endOffset = node.endOffset;
       } else if (cursor < lines.length && lines[cursor].indent > seqIndent) {
@@ -773,7 +813,7 @@ export function parseYamlDocument(text: string): ParsedConfigDocument {
 
       let valNode: ConfigNode;
       if (afterColon.trim().length > 0) {
-        valNode = parseYamlScalar(afterColon, afterColonStart, errors);
+        valNode = parseYamlScalar(afterColon, afterColonStart, errors, depth);
       } else if (
         cursor < lines.length &&
         (lines[cursor].indent > mapIndent ||
