@@ -5,18 +5,53 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](package.json)
 
-Zero-dependency security, supply-chain, and reliability linter **CLI**, **GitHub Action** (with SARIF 2.1.0 for GitHub Code Scanning), and **VS Code / Cursor extension** for Model Context Protocol (MCP) configs and AI agent rules (`AGENTS.md`, `.cursorrules`, `.cursor/rules/*.mdc`).
+MCP Config Guard checks MCP server configuration files and AI agent rules for common security, supply-chain, and reliability problems. It runs from the command line, in GitHub Actions, or as an editor extension for VS Code and Cursor.
 
-- **Docs & Interactive 0-Warning MCP Config Builder:** [craftcamp1.github.io/mcp-config-guard](https://craftcamp1.github.io/mcp-config-guard/)
-- **Live Hosted Apify MCP Directory Hub:** [craftcamp1.github.io/apify-mcp-servers](https://craftcamp1.github.io/apify-mcp-servers/)
+For example, it can flag hardcoded credentials, risky shell commands, unpinned package execution, missing timeouts, and insecure HTTP endpoints. The CLI reports findings against 16 rules and can apply some fixes automatically. Review any changes before committing them.
 
-Audits `.cursor/mcp.json`, `.vscode/mcp.json`, `.mcp.json`, `claude_desktop_config.json`, `mcp.json`, `mcp_config.json`, `mcp.yaml` / `mcp.yml`, `AGENTS.md`, and `.cursorrules` against **16 security and reliability rules (`MCP001`–`MCP016`)** with safe `--fix` auto-remediation.
+[Documentation and config builder](https://craftcamp1.github.io/mcp-config-guard/) · [Releases](https://github.com/CraftCamp1/mcp-config-guard/releases) · [Rule reference](#16-built-in-rules)
+
+## CLI Usage
+
+Requires Node.js >= 18 (zero external runtime dependencies).
+
+```bash
+# Run directly with npx from GitHub (no install)
+npx -y github:CraftCamp1/mcp-config-guard .
+
+# Scan a specific path with JSON or SARIF 2.1.0 output
+npx -y github:CraftCamp1/mcp-config-guard .cursor/mcp.json --format json
+npx -y github:CraftCamp1/mcp-config-guard . --format sarif --output mcp-guard.sarif
+
+# Fail on warnings too (strict CI gate)
+npx -y github:CraftCamp1/mcp-config-guard . --fail-on warning
+
+# Auto-fix safe issues (hardcoded secrets -> ${env:VAR}, unpinned npx, missing timeouts, etc.)
+npx -y github:CraftCamp1/mcp-config-guard . --fix
+
+# Generate client configuration files or print them to stdout
+npx -y github:CraftCamp1/mcp-config-guard init --target cursor --servers all-10
+npx -y github:CraftCamp1/mcp-config-guard generate --target vscode --servers all-10 --stdout
+npx -y github:CraftCamp1/mcp-config-guard generate --target claude-code --servers apify-mcp-all-10
+npx -y github:CraftCamp1/mcp-config-guard init --target windsurf --servers ats-career-jobs-mcp,seo-llms-auditor
+
+# List the rules and available server presets
+npx -y github:CraftCamp1/mcp-config-guard rules
+npx -y github:CraftCamp1/mcp-config-guard servers
+```
+
+From a local clone:
+
+```bash
+node dist/cli.js [path] [--format text|json|sarif] [--fail-on error|warning|none] [--fix]
+node dist/cli.js generate [--target cursor|vscode|claude|claude-code|windsurf|generic] [--servers all|all-5|<slugs>] [--stdout] [--include-staged]
+```
 
 ---
 
 ## GitHub Action (Quick Start)
 
-Zero-config composite GitHub Action that scans `.cursor/mcp.json`, `.vscode/mcp.json`, `.mcp.json`, `claude_desktop_config.json`, `mcp.yaml`, `AGENTS.md`, and `.cursorrules` on every pull request — zero `npm install`, runs in < 1 second, emits inline PR diff annotations (`::error` / `::warning`), writes a Markdown Job Summary with verified `$0`-start Apify MCP server recommendations, and exports SARIF 2.1.0 for GitHub Code Scanning:
+The composite action checks configuration and agent-rule files on pull requests. It can annotate findings and export a SARIF report for GitHub Code Scanning:
 
 ```yaml
 name: MCP Config Security Audit
@@ -83,44 +118,6 @@ Outputs: `errors`, `warnings`, `total-findings`, `files-scanned`, `fixes-applied
 
 ---
 
-## CLI Usage
-
-Requires Node.js >= 18 (zero external runtime dependencies).
-
-```bash
-# Run directly with npx from GitHub (no install)
-npx -y github:CraftCamp1/mcp-config-guard .
-
-# Scan a specific path with JSON or SARIF 2.1.0 output
-npx -y github:CraftCamp1/mcp-config-guard .cursor/mcp.json --format json
-npx -y github:CraftCamp1/mcp-config-guard . --format sarif --output mcp-guard.sarif
-
-# Fail on warnings too (strict CI gate)
-npx -y github:CraftCamp1/mcp-config-guard . --fail-on warning
-
-# Auto-fix safe issues (hardcoded secrets -> ${env:VAR}, unpinned npx, missing timeouts, etc.)
-npx -y github:CraftCamp1/mcp-config-guard . --fix
-
-# Scaffold or print a clean, 0-warning $0-start MCP config for Cursor, VS Code, Claude, or Windsurf
-npx -y github:CraftCamp1/mcp-config-guard init --target cursor --servers all-10
-npx -y github:CraftCamp1/mcp-config-guard generate --target vscode --servers all-10 --stdout
-npx -y github:CraftCamp1/mcp-config-guard generate --target claude-code --servers apify-mcp-all-10
-npx -y github:CraftCamp1/mcp-config-guard init --target windsurf --servers ats-career-jobs-mcp,seo-llms-auditor
-
-# List all 16 rules or all 10 live verified $0-start Apify MCP servers
-npx -y github:CraftCamp1/mcp-config-guard rules
-npx -y github:CraftCamp1/mcp-config-guard servers
-```
-
-From a local clone:
-
-```bash
-node dist/cli.js [path] [--format text|json|sarif] [--fail-on error|warning|none] [--fix]
-node dist/cli.js generate [--target cursor|vscode|claude|claude-code|windsurf|generic] [--servers all|all-5|<slugs>] [--stdout] [--include-staged]
-```
-
----
-
 ## VS Code / Cursor / Windsurf Extension (VSIX)
 
 Prefer real-time inline squiggles, 1-click Quick Fixes, and a sidebar TreeView inside your editor? Download **`mcp-config-guard-1.0.0.vsix`** directly from the [GitHub Releases page](https://github.com/CraftCamp1/mcp-config-guard/releases) and install with:
@@ -158,11 +155,14 @@ Inline suppression is supported via `mcp-guard-ignore MCP015` in `AGENTS.md`, `.
 
 ---
 
+<details>
+<summary>Optional hosted MCP presets</summary>
+
 ## Live Verified Hosted Apify MCP Servers ($0 Start Fee)
 
-Need production web-intelligence MCP servers that pass all 16 MCP Config Guard rules out of the box (Streamable HTTP + native OAuth 2.1, **$0 Actor start fee**, pay per result only, $5/mo free Apify credit, zero local binaries, zero hardcoded secrets)?
+The generator includes optional hosted Apify presets. These are convenience examples, not a requirement for using the linter. Hosted usage and pricing depend on Apify and the chosen actor.
 
-Run `npx -y github:CraftCamp1/mcp-config-guard init --target cursor --servers all-10` or browse **[craftcamp1.github.io/apify-mcp-servers](https://craftcamp1.github.io/apify-mcp-servers/)** ([GitHub](https://github.com/CraftCamp1/apify-mcp-servers)):
+Browse the [server documentation](https://craftcamp1.github.io/apify-mcp-servers/) or try the configuration commands below.
 
 | Server | Pricing ($0 Start) | 1-Click Console Run | Tools | Hosted MCP Endpoint (OAuth 2.1) |
 | :--- | :--- | :--- | :--- | :--- |
@@ -211,6 +211,9 @@ npx -y github:CraftCamp1/mcp-config-guard generate --target cursor --servers all
 **VS Code (`.vscode/mcp.json`):** use `"servers"` as the top-level key, or run `npx -y github:CraftCamp1/mcp-config-guard init --target vscode --servers all-10`.
 
 ---
+
+
+</details>
 
 ## Development
 
