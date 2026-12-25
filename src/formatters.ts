@@ -141,7 +141,7 @@ export function buildSarifObject(result: ScanResult): SarifLog {
   const sarifResults: SarifLog['runs'][0]['results'] = [];
 
   for (const file of result.files) {
-    const uri = file.relativePath.replace(/\\/g, '/').replace(/^\/+/, '');
+    const uri = file.relativePath.replace(/\\/g, '/').replace(/^\/+/, '').split('/').map(encodeURIComponent).join('/');
     for (const f of file.findings) {
       const startLine = f.range.start.line + 1;
       const startColumn = f.range.start.character + 1;

@@ -27,6 +27,64 @@ function runCliProcess(args: string[], cwd: string): { status: number | null; st
 }
 
 describe('CLI end-to-end execution (node dist/cli.js)', () => {
+  it('rejects report paths that alias scan inputs before running --fix', () => {
+    const tmp = makeTempDir('mcp-guard-overwrite-');
+    try {
+      const config = path.join(tmp, 'mcp.json');
+      const input = '{"servers":{"demo":{"command":"node"}}}';
+      fs.writeFileSync(config, input);
+      fs.linkSync(config, path.join(tmp, 'alias.txt'));
+      for (const args of [['-o', './mcp.json'], ['--sarif-out', 'alias.txt'], ['-o', '   ']]) {
+        const res = runCliProcess(['.', '--fix', ...args], tmp);
+        assert.equal(res.status, 2, res.stderr);
+        assert.equal(fs.readFileSync(config, 'utf8'), input);
+      }
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('encodes SARIF path segments and honors comments in explicit JSONC files', () => {
+    const tmp = makeTempDir('mcp-guard-uri-');
+    try {
+      const file = 'team #1%/config.jsonc';
+      fs.mkdirSync(path.dirname(path.join(tmp, file)));
+      fs.writeFileSync(path.join(tmp, file), '// team\n{"servers":{"demo":{"command":"node"}}}');
+      const res = runCliProcess([file, '--format', 'sarif'], tmp);
+      assert.equal(res.status, 0, res.stderr);
+      const results = (JSON.parse(res.stdout) as SarifLog).runs[0].results;
+      assert.deepEqual(results.map(r => r.ruleId), ['MCP004']);
+      assert.equal(results[0].locations[0].physicalLocation.artifactLocation.uri, 'team%20%231%25/config.jsonc');
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('isolates untrusted Action logs from workflow commands and rejects multiline output paths', () => {
+    const tmp = makeTempDir('mcp-guard-workflow-');
+    try {
+      const action = path.join(path.dirname(CLI_DIST), 'action.js');
+      const name = 'demo\n::notice::untrusted\n[link](https://example.org)';
+      fs.writeFileSync(path.join(tmp, 'mcp.json'), JSON.stringify({ servers: { [name]: { command: 'node' } } }));
+      const summary = path.join(tmp, 'summary.md');
+      const output = path.join(tmp, 'outputs.txt');
+      const env = { ...process.env, INPUT_PATH: '.', INPUT_ANNOTATE: 'true', INPUT_RECOMMENDATIONS: 'false',
+        GITHUB_STEP_SUMMARY: summary, GITHUB_OUTPUT: output };
+      const run = (sarif: string) => spawnSync(process.execPath, [action], {
+        cwd: tmp, encoding: 'utf8', env: { ...env, INPUT_SARIF_FILE: sarif },
+      });
+      assert.equal(run('file.sarif\nextra=value').status, 2);
+      assert.equal(fs.existsSync(output), false);
+      const res = run('');
+      assert.equal(res.status, 0, res.stderr);
+      assert.match(res.stdout, /^::stop-commands::([a-f0-9-]+)\n[\s\S]*\n::notice::untrusted\n[\s\S]*\n::\1::\n::warning file=/);
+      assert.match(res.stdout, /%0A::notice::untrusted%0A/);
+      assert.ok(!fs.readFileSync(summary, 'utf8').includes('[link]('));
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
   it('scans clean fixtures with exit code 0 across text, json, and sarif formats', () => {
     const tmp = makeTempDir('mcp-guard-clean-');
     try {

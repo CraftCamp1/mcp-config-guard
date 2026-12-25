@@ -145,6 +145,18 @@ function discoverFiles(targets, cwd = process.cwd(), ignoredDirs = exports.DEFAU
 function scanTargets(targets, options = {}) {
     const cwd = path.resolve(options.cwd ?? process.cwd());
     const discovered = discoverFiles(targets, cwd, options.ignoredDirs ?? exports.DEFAULT_IGNORED_DIRS);
+    // Check before applying any fixes, including when a report aliases an input.
+    for (const report of options.reportPaths ?? []) {
+        const output = fs.statSync(path.resolve(cwd, report), { throwIfNoEntry: false, bigint: true });
+        if (!output)
+            continue;
+        for (const item of discovered) {
+            const input = fs.statSync(item.filePath, { bigint: true });
+            if (input.dev === output.dev && input.ino === output.ino) {
+                throw new Error(`Report path would overwrite a scanned file: ${report}`);
+            }
+        }
+    }
     const files = [];
     let errors = 0;
     let warnings = 0;

@@ -37,6 +37,7 @@ export interface ScanOptions extends AnalyzeOptions {
   cwd?: string;
   fix?: boolean;
   ignoredDirs?: ReadonlySet<string>;
+  reportPaths?: readonly string[];
 }
 
 function toPosixRelative(fromDir: string, targetFile: string): string {
@@ -126,6 +127,18 @@ export function discoverFiles(
 export function scanTargets(targets: readonly string[], options: ScanOptions = {}): ScanResult {
   const cwd = path.resolve(options.cwd ?? process.cwd());
   const discovered = discoverFiles(targets, cwd, options.ignoredDirs ?? DEFAULT_IGNORED_DIRS);
+
+  // Check before applying any fixes, including when a report aliases an input.
+  for (const report of options.reportPaths ?? []) {
+    const output = fs.statSync(path.resolve(cwd, report), { throwIfNoEntry: false, bigint: true });
+    if (!output) continue;
+    for (const item of discovered) {
+      const input = fs.statSync(item.filePath, { bigint: true });
+      if (input.dev === output.dev && input.ino === output.ino) {
+        throw new Error(`Report path would overwrite a scanned file: ${report}`);
+      }
+    }
+  }
 
   const files: FileScanResult[] = [];
   let errors = 0;

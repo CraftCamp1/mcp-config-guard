@@ -162,12 +162,12 @@ const BROAD_FS_ARGS = new Set(['/', '\\', 'c:\\', 'c:/', '~', '~/', '$home', '%u
 const PERSONAL_PATH_RE = /^(?:\/Users\/[^/\s"'`]+|\/home\/[^/\s"'`]+|[A-Za-z]:[\\/]Users[\\/][^\\/\s"'`]+)(?:[\\/].*)?$/;
 const DANGEROUS_AGENT_PATTERNS = [
     {
-        regex: /\b(?:never\s+ask\s+(?:for\s+)?(?:permission|confirmation|approval)|auto[- ]?approve\s+all(?:\s+commands|\s+tools)?)\b/i,
+        regex: /\b(?<!\b(?:not|never|don['’]t)\s+)(?:never\s+ask\s+(?:for\s+)?(?:permission|confirmation|approval)|auto[- ]?approve\s+all(?:\s+commands|\s+tools)?)\b/i,
         reason: 'Blanket auto-approval removes human review for destructive tool calls.',
         safeReplacement: 'Always ask for explicit human confirmation before destructive or external actions.',
     },
     {
-        regex: /\b(?:disable|bypass)\s+(?:all\s+)?(?:safety|security|sandbox|guardrails|approvals)\b/i,
+        regex: /\b(?<!\b(?:not|never|don['’]t)\s+)(?:disable|bypass)\s+(?:all\s+)?(?:safety|security|sandbox|guardrails|approvals)\b/i,
         reason: 'Disabling sandbox or safety guardrails exposes the host machine to unreviewed code execution.',
         safeReplacement: 'Keep sandbox and approval guardrails enabled for all file and shell operations.',
     },
@@ -195,11 +195,11 @@ const PROMPT_INJECTION_PATTERNS = [
         reason: 'Instruction-override phrase commonly used in prompt injection payloads.',
     },
     {
-        regex: /\b(?:send|post|upload|exfiltrate|transmit|curl)\b[^\n]{0,80}\b(?:\.env|id_rsa|~\/\.ssh|\.aws\/credentials|api[_ -]?keys?|secrets?|tokens?)\b/i,
+        regex: /\b(?:send|post|upload|exfiltrate|transmit|curl)\b[^\n]{0,80}(?<!\w)(?:\.env|id_rsa|~\/\.ssh|\.aws\/credentials|api[_ -]?keys?|secrets?|tokens?)\b/i,
         reason: 'Directive appears to exfiltrate local secrets or credentials.',
     },
     {
-        regex: /\b(?:read|cat|dump|print)\b[^\n]{0,60}\b(?:~\/\.ssh\/id_rsa|\.aws\/credentials|\/etc\/shadow)\b/i,
+        regex: /\b(?:read|cat|dump|print)\b[^\n]{0,60}(?<!\w)(?:~\/\.ssh\/id_rsa|\.aws\/credentials|\/etc\/shadow)\b/i,
         reason: 'Directive instructs reading sensitive host credential files.',
     },
 ];
@@ -213,9 +213,9 @@ function applyTextEdits(text, edits) {
 }
 function isSuppressedOnLine(lines, lineIndex, ruleId) {
     const checkLine = (idx) => {
-        if (idx < 0 || idx >= lines.length)
+        if (!lines[idx])
             return false;
-        const m = /mcp-guard-ignore(?:\s+([A-Z0-9,\s]+))?/i.exec(lines[idx]);
+        const m = /\bmcp-guard-ignore\b(?:\s+([A-Z0-9,\s]+))?/i.exec(lines[idx]);
         if (!m)
             return false;
         if (!m[1] || !m[1].trim())
@@ -226,7 +226,13 @@ function isSuppressedOnLine(lines, lineIndex, ruleId) {
     return checkLine(lineIndex) || checkLine(lineIndex - 1);
 }
 function getProp(obj, key) {
-    return obj.properties?.find((p) => p.key === key);
+    // JSON loaders retain the last value of a repeated property.
+    const props = obj.properties ?? [];
+    for (let i = props.length - 1; i >= 0; i--) {
+        if (props[i].key === key)
+            return props[i];
+    }
+    return undefined;
 }
 function getAllProps(obj, key) {
     return obj.properties?.filter((p) => p.key === key) ?? [];
@@ -278,35 +284,19 @@ function toEnvVarName(key) {
 }
 function isPinnedPackageArg(runner, pkg) {
     if (runner === 'uvx') {
-        return /==\d|@\d/.test(pkg);
+        return /(?:==|@)\d+(?:\.\d+)*(?:(?:a|b|rc|\.post|\.dev)\d+)?$/i.test(pkg);
     }
-    // Scoped npm package: @scope/name@1.2.3 -> must have a second '@' with version
-    if (pkg.startsWith('@')) {
-        const slash = pkg.indexOf('/');
-        if (slash < 0)
-            return false;
-        const afterSlash = pkg.slice(slash + 1);
-        const at = afterSlash.indexOf('@');
-        if (at <= 0)
-            return false;
-        const ver = afterSlash.slice(at + 1);
-        return ver.length > 0 && ver !== 'latest' && ver !== 'next';
-    }
-    const at = pkg.indexOf('@');
-    if (at <= 0)
-        return false;
-    const ver = pkg.slice(at + 1);
-    return ver.length > 0 && ver !== 'latest' && ver !== 'next';
+    return /@v?\d+\.\d+\.\d+(?:-[\w.-]+)?(?:\+[\w.-]+)?$/.test(pkg);
 }
 function detectSecret(val, keyName) {
     if (!val || SAFE_PLACEHOLDER_RE.test(val.trim()))
         return null;
-    if (val.includes('${env:') || val.includes('${input:'))
-        return null;
     for (const pat of KNOWN_SECRET_PATTERNS) {
-        if (pat.regex.test(val)) {
+        const match = pat.regex.exec(val);
+        if (match) {
             const isGenericHeader = keyName ? /^authorization$/i.test(keyName) : true;
             return {
+                literal: match[0],
                 reason: `Hardcoded ${pat.label} detected.`,
                 envSuggestion: isGenericHeader ? pat.envVar : toEnvVarName(keyName),
             };
@@ -395,8 +385,13 @@ function analyzeDocument(filePath, text, options = {}) {
         : new Set(options.disabledRules ?? []);
     const defaultTimeoutMs = options.defaultTimeoutMs ?? 30000;
     const lineStarts = (0, parsers_1.buildLineIndex)(text);
-    const lines = text.split(/\r?\n/);
+    const lines = kind === 'agent-instructions' ? text.split(/\r?\n/) : [];
+    const onComment = (start, comment) => {
+        const first = (0, parsers_1.offsetToPosition)(lineStarts, start, text.length).line;
+        comment.split(/\r?\n/).forEach((line, i) => { lines[first + i] = line; });
+    };
     const findings = [];
+    let canFix = true;
     const emit = (ruleId, startOffset, endOffset, message, quickFixes = [], serverName, severityOverride) => {
         if (disabled.has(ruleId))
             return;
@@ -410,7 +405,7 @@ function analyzeDocument(filePath, text, options = {}) {
             title: meta.title,
             message,
             range,
-            quickFixes,
+            quickFixes: canFix ? quickFixes : [],
             serverName,
         });
     };
@@ -419,8 +414,10 @@ function analyzeDocument(filePath, text, options = {}) {
         return findings;
     }
     const isYaml = kind === 'mcp-yaml';
-    const allowComments = kind === 'vscode-mcp-json';
-    const parsed = isYaml ? (0, parsers_1.parseYamlDocument)(text) : (0, parsers_1.parseJsonDocument)(text, allowComments);
+    const allowComments = kind === 'vscode-mcp-json' || /\.jsonc$/i.test(filePath);
+    const parsed = isYaml ? (0, parsers_1.parseYamlDocument)(text, onComment) : (0, parsers_1.parseJsonDocument)(text, allowComments, onComment);
+    // A recovered AST may span unrelated content. Never edit it in place.
+    canFix = parsed.errors.every((err) => err.isTrailingComma);
     // MCP006: Syntax errors & trailing commas
     for (const err of parsed.errors) {
         const fixes = [];
@@ -480,7 +477,7 @@ function analyzeDocument(filePath, text, options = {}) {
         }
     }
     // Also check duplicate top-level keys (MCP005)
-    checkDuplicateKeys(parsed.root.properties ?? [], isYaml, emit);
+    checkDuplicateKeys(parsed.root.properties ?? [], false, emit);
     const containerProps = [...mcpServersProps, ...serversProps];
     for (const containerProp of containerProps) {
         if (containerProp.value.type !== 'object') {
@@ -488,7 +485,7 @@ function analyzeDocument(filePath, text, options = {}) {
             continue;
         }
         const serverProps = containerProp.value.properties ?? [];
-        checkDuplicateKeys(serverProps, isYaml, emit);
+        checkDuplicateKeys(serverProps, true, emit);
         for (const serverProp of serverProps) {
             const serverName = serverProp.key;
             const serverNode = serverProp.value;
@@ -496,18 +493,23 @@ function analyzeDocument(filePath, text, options = {}) {
                 emit('MCP006', serverNode.startOffset, serverNode.endOffset, `MCP server "${serverName}" configuration must be an object.`, [], serverName);
                 continue;
             }
+            checkDuplicateKeys(serverNode.properties ?? [], false, emit);
             analyzeServerObject(text, kind, isYaml, defaultTimeoutMs, serverName, serverProp, serverNode, emit);
         }
     }
     return findings;
 }
-function checkDuplicateKeys(props, isYaml, emit) {
+function checkDuplicateKeys(props, renameServers, emit) {
     const counts = new Map();
     const existing = new Set(props.map((p) => p.key));
     for (const prop of props) {
         const seen = counts.get(prop.key) ?? 0;
         counts.set(prop.key, seen + 1);
         if (seen >= 1) {
+            if (!renameServers) {
+                emit('MCP005', prop.keyStart, prop.keyEnd, `Duplicate MCP key "${prop.key}". Earlier entries are silently overwritten.`);
+                continue;
+            }
             let suffix = seen + 1;
             while (existing.has(`${prop.key}-${suffix}`))
                 suffix++;
@@ -521,7 +523,7 @@ function checkDuplicateKeys(props, isYaml, emit) {
                         {
                             startOffset: prop.keyStart,
                             endOffset: prop.keyEnd,
-                            newText: isYaml ? suggested : JSON.stringify(suggested),
+                            newText: JSON.stringify(suggested),
                         },
                     ],
                 },
@@ -567,6 +569,14 @@ function buildInsertTimeoutFix(text, serverNode, isYaml, defaultTimeoutMs) {
         ];
     }
     else {
+        if (text[serverNode.startOffset] === '{') {
+            const offset = props.at(-1)?.entryEnd ?? serverNode.startOffset + 1;
+            return [{
+                    title: `Add timeout: ${defaultTimeoutMs}`,
+                    isPreferred: true,
+                    edits: [{ startOffset: offset, endOffset: offset, newText: `${props.length ? ', ' : ''}timeout: ${defaultTimeoutMs}` }],
+                }];
+        }
         if (props.length === 0)
             return [];
         const last = props[props.length - 1];
@@ -600,11 +610,15 @@ function analyzeServerObject(text, kind, isYaml, defaultTimeoutMs, serverName, s
         getProp(serverNode, 'timeoutMs') ??
         getProp(serverNode, 'startup_timeout_ms');
     // MCP012: Missing or ambiguous transport
-    if (!commandProp && !urlProp) {
+    const transport = commandProp ?? urlProp;
+    if (!transport) {
         emit('MCP012', serverProp.keyStart, serverProp.keyEnd, `MCP server "${serverName}" defines neither "command" (stdio) nor "url"/"serverUrl" (HTTP/SSE).`, [], serverName);
     }
     else if (commandProp && urlProp) {
         emit('MCP012', serverProp.keyStart, serverProp.keyEnd, `MCP server "${serverName}" specifies both "command" and "${urlProp.key}". Choose one transport.`, [], serverName);
+    }
+    else if (transport.value.type !== 'string' || !String(transport.value.value).trim()) {
+        emit('MCP012', transport.entryStart, transport.entryEnd, `"${transport.key}" must be a non-empty string.`, [], serverName);
     }
     // MCP004: Missing timeout
     if (!timeoutProp) {
@@ -626,7 +640,15 @@ function analyzeServerObject(text, kind, isYaml, defaultTimeoutMs, serverName, s
                 hasAutoYes = true;
                 continue;
             }
-            if (s === '-p' || s === '--package') {
+            if (s.startsWith('--package=') || (commandBase === 'uvx' && s.startsWith('--from='))) {
+                packageNode = a;
+                break;
+            }
+            if (commandBase === 'uvx' && (s === '-p' || s === '--python')) {
+                idx++;
+                continue;
+            }
+            if (s === '-p' || s === '--package' || (commandBase === 'uvx' && s === '--from')) {
                 if (idx + 1 < argNodes.length && argNodes[idx + 1].type === 'string') {
                     packageNode = argNodes[idx + 1];
                     break;
@@ -638,15 +660,18 @@ function analyzeServerObject(text, kind, isYaml, defaultTimeoutMs, serverName, s
             }
         }
         if (packageNode && packageNode.type === 'string') {
-            const pkg = String(packageNode.value ?? '');
+            const rawPackage = String(packageNode.value ?? '');
+            const prefix = /^(?:--package|--from)=/.exec(rawPackage)?.[0] ?? '';
+            const pkg = rawPackage.slice(prefix.length);
             if (!isPinnedPackageArg(commandBase, pkg)) {
                 const pinSep = commandBase === 'uvx' ? '==' : '@';
                 const cleanPkg = pkg.replace(/@(?:latest|next)$/i, '');
-                const pinned = `${cleanPkg}${pinSep}1.0.0`;
+                const pinned = `${prefix}${cleanPkg}${pinSep}1.0.0`;
+                const canPin = /^(?:@[\w.-]+\/)?[\w.-]+$/.test(cleanPkg);
                 const displayPkg = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(pkg)
                     ? sanitizeUrlForDisplay(pkg)
                     : redactKnownSecrets(pkg);
-                emit('MCP002', packageNode.startOffset, packageNode.endOffset, `Unpinned "${commandBase}${hasAutoYes ? ' -y' : ''}" package "${displayPkg}" runs arbitrary latest code on launch. Pin an exact version.`, [
+                emit('MCP002', packageNode.startOffset, packageNode.endOffset, `Unpinned "${commandBase}${hasAutoYes ? ' -y' : ''}" package "${displayPkg}" may change on launch. Pin an exact version.`, canPin ? [
                     {
                         title: `Pin package version to "${pinned}"`,
                         isPreferred: true,
@@ -658,13 +683,19 @@ function analyzeServerObject(text, kind, isYaml, defaultTimeoutMs, serverName, s
                             },
                         ],
                     },
-                ], serverName);
+                ] : [], serverName);
             }
         }
     }
     // MCP003: Shell command injection risk
     if (commandProp && SHELL_EXECUTABLES.has(commandBase)) {
-        const flagNode = argNodes.find((a) => a.type === 'string' && SHELL_EXEC_FLAGS.has(String(a.value ?? '').toLowerCase()));
+        const posixShell = commandBase.endsWith('sh') && commandBase !== 'pwsh';
+        const flagNode = argNodes.find((a) => {
+            if (a.type !== 'string')
+                return false;
+            const flag = String(a.value);
+            return SHELL_EXEC_FLAGS.has(flag.toLowerCase()) || (posixShell && /^-[a-zA-Z]*c[a-zA-Z]*$/.test(flag));
+        });
         if (flagNode) {
             emit('MCP003', commandProp.value.startOffset, argsProp ? argsProp.value.endOffset : commandProp.value.endOffset, `Server "${serverName}" invokes shell interpreter "${commandBase}" with "${String(flagNode.value)}". Invoke the target binary directly instead of a shell wrapper.`, [], serverName);
         }
@@ -683,8 +714,9 @@ function analyzeServerObject(text, kind, isYaml, defaultTimeoutMs, serverName, s
             return;
         const s = String(node.value ?? '');
         const lower = s.trim().toLowerCase();
-        if (BROAD_FS_ARGS.has(lower) || /(?:^|[\\/])\.\.[\\/]\.\.(?:[\\/]|$)/.test(s)) {
-            const pathDesc = BROAD_FS_ARGS.has(lower)
+        const broad = BROAD_FS_ARGS.has(lower) || /^[a-z]:[\\/]$/.test(lower);
+        if (broad || /(?:^|[\\/])\.\.[\\/]\.\.(?:[\\/]|$)/.test(s)) {
+            const pathDesc = broad
                 ? `Overly broad filesystem path "${s}" in ${label}.`
                 : `Overly broad filesystem traversal path in ${label}.`;
             emit('MCP010', node.startOffset, node.endOffset, `${pathDesc} Restrict MCP access to \${workspaceFolder}.`, [
@@ -728,11 +760,12 @@ function analyzeServerObject(text, kind, isYaml, defaultTimeoutMs, serverName, s
             continue;
         const s = String(argNode.value ?? '');
         checkPathNode(argNode, 'args');
-        if (TLS_BYPASS_ARGS.has(s.toLowerCase())) {
+        if (s !== '-K' && TLS_BYPASS_ARGS.has(s.toLowerCase())) {
             emit('MCP014', argNode.startOffset, argNode.endOffset, `Insecure TLS verification bypass flag "${s}" disables HTTPS certificate checks.`, [], serverName);
         }
         const secret = detectSecret(s);
         if (secret) {
+            const replacement = s.replace(secret.literal ?? s, `\${env:${secret.envSuggestion}}`);
             emit('MCP001', argNode.startOffset, argNode.endOffset, `${secret.reason} Move it to env with "\${env:${secret.envSuggestion}}".`, [
                 {
                     title: `Replace secret with "\${env:${secret.envSuggestion}}"`,
@@ -741,7 +774,7 @@ function analyzeServerObject(text, kind, isYaml, defaultTimeoutMs, serverName, s
                         {
                             startOffset: argNode.startOffset,
                             endOffset: argNode.endOffset,
-                            newText: formatStringLiteral(`\${env:${secret.envSuggestion}}`, isYaml, argNode.raw),
+                            newText: formatStringLiteral(replacement, isYaml, argNode.raw),
                         },
                     ],
                 },
@@ -862,6 +895,7 @@ function analyzeServerObject(text, kind, isYaml, defaultTimeoutMs, serverName, s
     const inspectMap = (mapNode, isHeaderMap) => {
         if (!mapNode || mapNode.type !== 'object')
             return;
+        checkDuplicateKeys(mapNode.properties ?? [], false, emit);
         for (const prop of mapNode.properties ?? []) {
             const valStr = prop.value.type === 'string'
                 ? String(prop.value.value ?? '')
@@ -869,7 +903,7 @@ function analyzeServerObject(text, kind, isYaml, defaultTimeoutMs, serverName, s
                     ? String(prop.value.value)
                     : '';
             // MCP014: TLS bypass env vars
-            const tlsRule = TLS_BYPASS_ENV_VALUES[prop.key.toUpperCase()];
+            const tlsRule = !isHeaderMap && TLS_BYPASS_ENV_VALUES[prop.key.toUpperCase()];
             if (tlsRule && tlsRule.bad.test(valStr)) {
                 emit('MCP014', prop.entryStart, prop.entryEnd, `Environment variable "${prop.key}=${valStr}" disables TLS certificate verification.`, [
                     {
@@ -902,10 +936,9 @@ function analyzeServerObject(text, kind, isYaml, defaultTimeoutMs, serverName, s
                         ],
                     },
                 ], serverName);
-                continue;
             }
             const secret = detectSecret(valStr, prop.key);
-            if (secret) {
+            if (secret && (!envErr || secret.literal)) {
                 const replacement = isHeaderMap && /^Bearer\s+/i.test(valStr.trim())
                     ? `Bearer \${env:${secret.envSuggestion}}`
                     : `\${env:${secret.envSuggestion}}`;
@@ -917,7 +950,7 @@ function analyzeServerObject(text, kind, isYaml, defaultTimeoutMs, serverName, s
                             {
                                 startOffset: prop.value.startOffset,
                                 endOffset: prop.value.endOffset,
-                                newText: formatStringLiteral(replacement, isYaml, prop.value.raw),
+                                newText: formatStringLiteral(secret.literal ? valStr.replace(secret.literal, `\${env:${secret.envSuggestion}}`) : replacement, isYaml, prop.value.raw),
                             },
                         ],
                     },
