@@ -102,10 +102,11 @@ function formatServersTable(includeStaged?: boolean): string {
 }
 
 function requireValue(argv: readonly string[], idx: number, flag: string): string {
-  if (idx + 1 >= argv.length) {
+  const value = argv[idx + 1];
+  if (!value || value.startsWith('-')) {
     throw new Error(`Missing value for ${flag}`);
   }
-  return argv[idx + 1];
+  return value;
 }
 
 export function runCli(
