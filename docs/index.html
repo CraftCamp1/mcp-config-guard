@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MCP Config Guard — Security Linter, SARIF GitHub Action &amp; Verified MCP Setup</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0f14'/%3E%3Cpath d='M16 5l9 4v7c0 5.5-3.8 9.6-9 11-5.2-1.4-9-5.5-9-11V9l9-4z' fill='none' stroke='%2338bdf8' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M12 16.5l2.8 2.8 5.4-5.8' fill='none' stroke='%2334d399' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314171a'/%3E%3Cpath d='M16 5.5l8.5 3.6v6.8c0 5.2-3.6 9.1-8.5 10.6-4.9-1.5-8.5-5.4-8.5-10.6V9.1L16 5.5z' fill='none' stroke='%23f8f8f6' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M12.2 16.4l2.6 2.6 5.2-5.4' fill='none' stroke='%2334d399' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <meta name="description" content="Zero-dependency MCP config linter CLI, GitHub Action (SARIF 2.1.0), and VS Code/Cursor extension with 16 rules (MCP001-MCP016) and 1-command Apify MCP setup." />
   <link rel="canonical" href="https://craftcamp1.github.io/mcp-config-guard/" />
   <meta property="og:type" content="website" />
@@ -147,199 +147,259 @@
   </script>
 </head>
 <body>
-  <header class="site-header">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="masthead">
     <div class="wrap">
-      <div class="eyebrow">MIT Open Source · Zero Runtime Dependencies · Node.js 18+</div>
-      <h1>MCP Config Guard</h1>
-      <p class="lead">
-        Lint <code>.cursor/mcp.json</code>, <code>.vscode/mcp.json</code>, <code>claude_desktop_config.json</code>, <code>mcp.yaml</code>, <code>AGENTS.md</code>, and <code>.cursorrules</code> against <strong>16 security &amp; reliability rules (MCP001–MCP016)</strong> — plus generate clean, 0-warning configs wired to <strong>10 live hosted $0-start Apify MCP servers</strong>.
-      </p>
-      <div class="header-actions">
-        <a class="btn btn-primary" href="#builder">Build Verified MCP Config</a>
-        <a class="btn btn-secondary" href="https://github.com/CraftCamp1/mcp-config-guard">GitHub Repo &amp; Action</a>
-        <a class="btn btn-secondary" href="https://github.com/CraftCamp1/mcp-config-guard/releases/tag/v1.0.0">Download VSIX (v1.0.0)</a>
-        <a class="btn btn-secondary" href="https://craftcamp1.github.io/apify-mcp-servers/">10 Hosted Apify MCP Servers</a>
-      </div>
-      <div class="meta-strip">
-        <span>CLI: <code>npx -y github:CraftCamp1/mcp-config-guard .</code></span>
-        <span>Action: <code>CraftCamp1/mcp-config-guard@v1</code></span>
-        <span>SARIF 2.1.0 Code Scanning</span>
-        <span><a href="./llms.txt">llms.txt</a></span>
+      <nav class="topnav" aria-label="Primary">
+        <a class="brand" href="#main">MCP Config Guard</a>
+        <div class="topnav-links">
+          <a href="#scan">CLI</a>
+          <a href="#rules">Rules</a>
+          <a href="#action">Action</a>
+          <a href="#builder">Builder</a>
+          <a href="#servers">Servers</a>
+        </div>
+      </nav>
+
+      <div class="hero">
+        <h1>MCP Config Guard</h1>
+        <p class="lede">
+          A zero-dependency linter for MCP server configs and AI agent rules. Checks 16 security, supply-chain, and reliability rules with safe auto-fixes and SARIF 2.1.0 output.
+        </p>
+
+        <div class="install">
+          <pre><code id="install-cmd">npx -y github:CraftCamp1/mcp-config-guard .</code></pre>
+          <button type="button" class="btn btn-primary btn-copy" data-copy="#install-cmd">Copy command</button>
+        </div>
+
+        <dl class="facts">
+          <div>
+            <dt>Runtime</dt>
+            <dd>Node.js 18+</dd>
+          </div>
+          <div>
+            <dt>Dependencies</dt>
+            <dd>Zero</dd>
+          </div>
+          <div>
+            <dt>Output</dt>
+            <dd>Text, JSON, SARIF 2.1.0</dd>
+          </div>
+          <div>
+            <dt>License</dt>
+            <dd>MIT</dd>
+          </div>
+        </dl>
+
+        <nav class="quicklinks" aria-label="Project links">
+          <a href="https://github.com/CraftCamp1/mcp-config-guard">GitHub repository</a>
+          <a href="https://github.com/CraftCamp1/mcp-config-guard/releases/tag/v1.0.0">VSIX release (v1.0.0)</a>
+          <a href="./llms.txt">llms.txt</a>
+        </nav>
       </div>
     </div>
   </header>
 
-  <main class="wrap">
-    <section id="builder">
-      <h2>1-Click $0-Start Verified MCP Config Builder (0 Warnings)</h2>
-      <p class="section-lead">
-        Every hosted Apify MCP server below runs pure-HTTP Streamable MCP at 256 MB RAM with <strong>$0 Actor start fee</strong> (pay per result only · $5/mo free Apify credit), native OAuth 2.1, and passes all 16 MCP Config Guard rules out of the box.
+  <main id="main" class="wrap">
+    <section id="scan">
+      <h2>Scan a project</h2>
+      <p class="section-note">
+        Point the CLI at a file or a directory. It exits 1 when findings reach the <code>--fail-on</code> threshold and 2 on an invalid argument or an operational error.
       </p>
-      <div class="builder">
-        <div class="builder-controls">
-          <div class="pill-group" role="group" aria-label="Target MCP client">
-            <button type="button" class="pill active" data-client="cursor">Cursor (.cursor/mcp.json)</button>
-            <button type="button" class="pill" data-client="vscode">VS Code (.vscode/mcp.json)</button>
-            <button type="button" class="pill" data-client="claude">Claude Desktop</button>
-            <button type="button" class="pill" data-client="claude-code">Claude Code CLI</button>
-            <button type="button" class="pill" data-client="windsurf">Windsurf</button>
-          </div>
-          <div class="pill-group" role="group" aria-label="Authentication mode">
-            <button type="button" class="pill active" data-auth="oauth">OAuth 2.1 (No API Key)</button>
-            <button type="button" class="pill" data-auth="bearer">Bearer Token</button>
-          </div>
-        </div>
-        <div class="server-checks" id="server-checks">
-          <label class="server-check"><input type="checkbox" value="ats-career-jobs-mcp" checked /> ATS Jobs Scraper (Greenhouse/Lever/Ashby)</label>
-          <label class="server-check"><input type="checkbox" value="domain-contact-tech-enricher" checked /> Domain Contact &amp; Email Hygiene Scraper</label>
-          <label class="server-check"><input type="checkbox" value="shopify-store-intel" checked /> Shopify Store Scraper &amp; App Detector</label>
-          <label class="server-check"><input type="checkbox" value="seo-llms-auditor" checked /> llms.txt &amp; AI Crawler SEO/GEO Checker</label>
-          <label class="server-check"><input type="checkbox" value="mobile-app-store-intel" checked /> App Store &amp; Google Play Scraper</label>
-        </div>
-        <div class="copy-row" style="margin-bottom: 10px;">
-          <label class="server-check" style="display:inline-flex;"><input type="checkbox" id="wave2-toggle" checked /> Include Wave-2 Live Catalog (5 additional $0-start servers)</label>
-        </div>
-        <div class="server-checks" id="wave2-checks">
-          <label class="server-check"><input type="checkbox" value="news-rss-article-mcp" data-wave="2" checked /> Google News, RSS &amp; Markdown Scraper</label>
-          <label class="server-check"><input type="checkbox" value="prediction-markets-mcp" data-wave="2" checked /> Polymarket &amp; Kalshi Odds &amp; Orderbooks</label>
-          <label class="server-check"><input type="checkbox" value="sec-edgar-filings-mcp" data-wave="2" checked /> SEC EDGAR 10-K/XBRL/Form 4 Scraper</label>
-          <label class="server-check"><input type="checkbox" value="substack-podcast-intel" data-wave="2" checked /> Substack &amp; Apple Podcasts Scraper</label>
-          <label class="server-check"><input type="checkbox" value="extension-plugin-intel" data-wave="2" checked /> Chrome/VS Code/WP Extension Scraper</label>
-        </div>
-        <div class="copy-row">
-          <span id="cli-label">CLI command: <code id="cli-cmd"></code></span>
-          <div class="pill-group">
-            <button type="button" class="btn btn-secondary" id="copy-cli-btn">Copy CLI</button>
-            <button type="button" class="btn btn-secondary" id="copy-json-btn">Copy Preset</button>
-          </div>
-        </div>
-        <div class="code-block"><pre id="config-output"></pre></div>
+      <div class="table-wrap">
+        <table class="stack scan" role="table">
+          <caption class="visually-hidden">Common CLI commands</caption>
+          <thead>
+            <tr role="row">
+              <th scope="col" role="columnheader">Command</th>
+              <th scope="col" role="columnheader">What it does</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr role="row">
+              <th scope="row" role="rowheader"><code>npx -y github:CraftCamp1/mcp-config-guard .</code></th>
+              <td role="cell" data-label="What it does">Scan the current directory and print a text report</td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader"><code>npx -y github:CraftCamp1/mcp-config-guard .cursor/mcp.json --format json</code></th>
+              <td role="cell" data-label="What it does">Scan one file and print JSON</td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader"><code>npx -y github:CraftCamp1/mcp-config-guard . --format sarif --output mcp-guard.sarif</code></th>
+              <td role="cell" data-label="What it does">Write a SARIF 2.1.0 report for GitHub Code Scanning</td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader"><code>npx -y github:CraftCamp1/mcp-config-guard . --fail-on warning</code></th>
+              <td role="cell" data-label="What it does">Fail on warnings as well as errors</td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader"><code>npx -y github:CraftCamp1/mcp-config-guard . --fix</code></th>
+              <td role="cell" data-label="What it does">Apply the safe fixes in place, then re-scan</td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader"><code>npx -y github:CraftCamp1/mcp-config-guard . --disable MCP004,MCP011</code></th>
+              <td role="cell" data-label="What it does">Skip the listed rule IDs</td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader"><code>npx -y github:CraftCamp1/mcp-config-guard rules</code></th>
+              <td role="cell" data-label="What it does">List the 16 rules with severity and category</td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader"><code>npx -y github:CraftCamp1/mcp-config-guard servers</code></th>
+              <td role="cell" data-label="What it does">List the hosted server presets with pricing and endpoints</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
-    <section id="servers">
-      <h2>10 Live Hosted Apify MCP Servers ($0 Actor Start Fee)</h2>
-      <p class="section-lead">
-        Drop these Streamable HTTP endpoints (<code>https://mcp.apify.com/?tools=salmon_chaparral/...</code>) into Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, or n8n. Zero start fee; failed or unreachable targets are never charged.
+    <section id="rules">
+      <h2>Rules</h2>
+      <p class="section-note">
+        Every rule runs on every scan. Suppress one inline with <code>mcp-guard-ignore MCP015</code> in <code>AGENTS.md</code>, <code>.cursorrules</code>, YAML, or JSONC comments.
       </p>
-      <div class="server-grid">
-        <article class="card">
-          <h3>ATS Jobs Scraper &amp; API — Greenhouse, Lever, Ashby &amp; Workable</h3>
-          <p>Scrape live open jobs from Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee, Teamtailor &amp; JSON-LD — auto-detects ATS with no API key.</p>
-          <div class="price-tag">$0 start fee · $1.50/1K jobs FREE · $0.0008 GOLD+ · 256 MB RAM</div>
-          <div class="card-links">
-            <a href="https://console.apify.com/actors/aD85ep1wmsQuhOzfv/input" target="_blank" rel="noopener">Run in Console &rarr;</a>
-            <a href="https://apify.com/salmon_chaparral/ats-career-jobs-mcp">Apify Store</a>
-            <a href="https://craftcamp1.github.io/apify-mcp-servers/servers/ats-career-jobs-mcp.html">Docs &amp; Tools</a>
-            <a href="https://glama.ai/mcp/connectors/io.github.CraftCamp1/ats-career-jobs-mcp">Glama</a>
-          </div>
-        </article>
-        <article class="card">
-          <h3>Domain &amp; Company Enricher: Emails, Phones, DNS &amp; Tech</h3>
-          <p>Bulk domain &amp; lead enrichment: extract B2B emails, phones, social links, DNS MX/SPF/DMARC deliverability hygiene &amp; 70+ tech stack signals — no API key.</p>
-          <div class="price-tag">$0 start fee · $2.50/1K domains FREE · $0.0012 GOLD+ · 256 MB RAM</div>
-          <div class="card-links">
-            <a href="https://console.apify.com/actors/ueoAuiJgX2e8HRrfR/input" target="_blank" rel="noopener">Run in Console &rarr;</a>
-            <a href="https://apify.com/salmon_chaparral/domain-contact-tech-enricher">Apify Store</a>
-            <a href="https://craftcamp1.github.io/apify-mcp-servers/servers/domain-contact-tech-enricher.html">Docs &amp; Tools</a>
-            <a href="https://glama.ai/mcp/connectors/io.github.CraftCamp1/domain-contact-tech-enricher">Glama</a>
-          </div>
-        </article>
-        <article class="card">
-          <h3>Shopify Store Leads Scraper: Products, Apps, Emails &amp; API</h3>
-          <p>Scrape any Shopify store for B2B leads, catalogs, variant prices, inventory, store emails &amp; 130+ installed Shopify apps &amp; pixels — no API key.</p>
-          <div class="price-tag">$0 start fee · $0.50/1K products · $0.0015/store GOLD+ · 256 MB RAM</div>
-          <div class="card-links">
-            <a href="https://console.apify.com/actors/BQjxwAVGyzqRGfzzz/input" target="_blank" rel="noopener">Run in Console &rarr;</a>
-            <a href="https://apify.com/salmon_chaparral/shopify-store-intel">Apify Store</a>
-            <a href="https://craftcamp1.github.io/apify-mcp-servers/servers/shopify-store-intel.html">Docs &amp; Tools</a>
-            <a href="https://glama.ai/mcp/connectors/io.github.CraftCamp1/shopify-store-intel">Glama</a>
-          </div>
-        </article>
-        <article class="card">
-          <h3>llms.txt &amp; AI Crawler Checker: GPTBot, ClaudeBot, Readiness</h3>
-          <p>Check GPTBot, ClaudeBot, PerplexityBot &amp; OAI-SearchBot access and bulk-audit llms.txt, robots.txt, XML sitemaps, canonicals &amp; JSON-LD for SEO, GEO &amp; AEO.</p>
-          <div class="price-tag">$0 start fee · $4.00/1K pages FREE · $0.0018 GOLD+ · 256 MB RAM</div>
-          <div class="card-links">
-            <a href="https://console.apify.com/actors/W564ZQxxanExzD14D/input" target="_blank" rel="noopener">Run in Console &rarr;</a>
-            <a href="https://apify.com/salmon_chaparral/seo-llms-auditor">Apify Store</a>
-            <a href="https://craftcamp1.github.io/apify-mcp-servers/servers/seo-llms-auditor.html">Docs &amp; Tools</a>
-            <a href="https://glama.ai/mcp/connectors/io.github.CraftCamp1/seo-llms-auditor">Glama</a>
-          </div>
-        </article>
-        <article class="card">
-          <h3>App Store &amp; Google Play Scraper: Reviews, Charts, iOS &amp; ASO</h3>
-          <p>Scrape Apple App Store &amp; Google Play apps, ASO keyword rankings, top free/paid/grossing charts, metadata, ratings &amp; user reviews — no API key.</p>
-          <div class="price-tag">$0 start fee · $0.20/1K reviews · $0.0006/app GOLD+ · 256 MB RAM</div>
-          <div class="card-links">
-            <a href="https://console.apify.com/actors/Btx9uMGL3PJlYNTKj/input" target="_blank" rel="noopener">Run in Console &rarr;</a>
-            <a href="https://apify.com/salmon_chaparral/mobile-app-store-intel">Apify Store</a>
-            <a href="https://craftcamp1.github.io/apify-mcp-servers/servers/mobile-app-store-intel.html">Docs &amp; Tools</a>
-            <a href="https://glama.ai/mcp/connectors/io.github.CraftCamp1/mobile-app-store-intel">Glama</a>
-          </div>
-        </article>
-        <article class="card">
-          <h3>Google News &amp; RSS News Scraper: Feeds &amp; Articles to Markdown</h3>
-          <p>Scrape Google News by keyword, aggregate RSS/Atom/JSON feeds, search Hacker News &amp; extract clean full-text Markdown article bodies — no API key.</p>
-          <div class="price-tag">$0 start fee · $0.50/1K items FREE · $0.0002 GOLD+ · 256 MB RAM</div>
-          <div class="card-links">
-            <a href="https://console.apify.com/actors/oBbjL4OeFidiDIYZQ/input" target="_blank" rel="noopener">Run in Console &rarr;</a>
-            <a href="https://apify.com/salmon_chaparral/news-rss-article-mcp">Apify Store</a>
-            <a href="https://craftcamp1.github.io/apify-mcp-servers/servers/news-rss-article-mcp.html">Docs &amp; Tools</a>
-            <a href="https://glama.ai/mcp/connectors/io.github.CraftCamp1/news-rss-article-mcp">Glama</a>
-          </div>
-        </article>
-        <article class="card">
-          <h3>Polymarket &amp; Kalshi Scraper: Prediction Markets Odds &amp; API</h3>
-          <p>Get live prediction market odds from Polymarket, Kalshi, Manifold &amp; Metaculus — YES/NO prices, implied probability, L2 orderbooks &amp; arbitrage spreads.</p>
-          <div class="price-tag">$0 start fee · $1.00/1K markets FREE · $0.0004 GOLD+ · 256 MB RAM</div>
-          <div class="card-links">
-            <a href="https://console.apify.com/actors/SrOg1wbukRC3KGGaz/input" target="_blank" rel="noopener">Run in Console &rarr;</a>
-            <a href="https://apify.com/salmon_chaparral/prediction-markets-mcp">Apify Store</a>
-            <a href="https://craftcamp1.github.io/apify-mcp-servers/servers/prediction-markets-mcp.html">Docs &amp; Tools</a>
-            <a href="https://glama.ai/mcp/connectors/io.github.CraftCamp1/prediction-markets-mcp">Glama</a>
-          </div>
-        </article>
-        <article class="card">
-          <h3>SEC EDGAR Filings Scraper: 10-K, 8-K, XBRL, Form 4 &amp; Form D</h3>
-          <p>Scrape official SEC EDGAR 10-K, 10-Q &amp; 8-K filings, normalized XBRL financials, Form 4 insider trades &amp; Form D startup funding leads — no API key.</p>
-          <div class="price-tag">$0 start fee · $2.00/1K filings FREE · $0.0008 GOLD+ · 256 MB RAM</div>
-          <div class="card-links">
-            <a href="https://console.apify.com/actors/MUnpYGUk252SXAgrV/input" target="_blank" rel="noopener">Run in Console &rarr;</a>
-            <a href="https://apify.com/salmon_chaparral/sec-edgar-filings-mcp">Apify Store</a>
-            <a href="https://craftcamp1.github.io/apify-mcp-servers/servers/sec-edgar-filings-mcp.html">Docs &amp; Tools</a>
-            <a href="https://glama.ai/mcp/connectors/io.github.CraftCamp1/sec-edgar-filings-mcp">Glama</a>
-          </div>
-        </article>
-        <article class="card">
-          <h3>Substack Scraper &amp; Podcast Scraper: Posts, RSS &amp; Host Emails</h3>
-          <p>Scrape Substack newsletters &amp; full Markdown posts plus Apple Podcasts top charts, listener reviews, RSS episodes &amp; verified host contact emails.</p>
-          <div class="price-tag">$0 start fee · $0.80/1K posts · $0.0010/creator GOLD+ · 256 MB RAM</div>
-          <div class="card-links">
-            <a href="https://console.apify.com/actors/RbxjFNTfSaP4g1bPA/input" target="_blank" rel="noopener">Run in Console &rarr;</a>
-            <a href="https://apify.com/salmon_chaparral/substack-podcast-intel">Apify Store</a>
-            <a href="https://craftcamp1.github.io/apify-mcp-servers/servers/substack-podcast-intel.html">Docs &amp; Tools</a>
-            <a href="https://glama.ai/mcp/connectors/io.github.CraftCamp1/substack-podcast-intel">Glama</a>
-          </div>
-        </article>
-        <article class="card">
-          <h3>Chrome Web Store Scraper: Extensions, Firefox, VS Code &amp; WP</h3>
-          <p>Scrape Chrome Web Store extensions, Firefox Add-ons (AMO), VS Code Marketplace &amp; WordPress.org plugins: user counts, ratings, versions &amp; reviews.</p>
-          <div class="price-tag">$0 start fee · $0.30/1K reviews · $0.0006/listing GOLD+ · 256 MB RAM</div>
-          <div class="card-links">
-            <a href="https://console.apify.com/actors/lqy7ad8dPDMPsAHWm/input" target="_blank" rel="noopener">Run in Console &rarr;</a>
-            <a href="https://apify.com/salmon_chaparral/extension-plugin-intel">Apify Store</a>
-            <a href="https://craftcamp1.github.io/apify-mcp-servers/servers/extension-plugin-intel.html">Docs &amp; Tools</a>
-            <a href="https://glama.ai/mcp/connectors/io.github.CraftCamp1/extension-plugin-intel">Glama</a>
-          </div>
-        </article>
+      <div class="table-wrap">
+        <table class="stack" role="table">
+          <caption class="visually-hidden">The 16 built-in rules</caption>
+          <thead>
+            <tr role="row">
+              <th scope="col" role="columnheader">Rule</th>
+              <th scope="col" role="columnheader">Severity</th>
+              <th scope="col" role="columnheader">Category</th>
+              <th scope="col" role="columnheader">What it catches</th>
+              <th scope="col" role="columnheader"><code>--fix</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr role="row">
+              <th scope="row" role="rowheader"><code>MCP001</code></th>
+              <td role="cell" data-label="Severity"><span class="sev sev-error">Error</span></td>
+              <td role="cell" data-label="Category">Security</td>
+              <td role="cell" data-label="What it catches">Hardcoded API keys, PATs and Bearer tokens in configs or agent rules</td>
+              <td role="cell" data-label="--fix">Replaces with <code>${env:VAR}</code></td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader"><code>MCP002</code></th>
+              <td role="cell" data-label="Severity"><span class="sev sev-warning">Warning</span></td>
+              <td role="cell" data-label="Category">Supply Chain</td>
+              <td role="cell" data-label="What it catches">Unpinned <code>npx -y</code>, <code>bunx</code>, <code>pnpx</code>, or <code>uvx</code> packages</td>
+              <td role="cell" data-label="--fix">Pins version</td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader"><code>MCP003</code></th>
+              <td role="cell" data-label="Severity"><span class="sev sev-error">Error</span></td>
+              <td role="cell" data-label="Category">Security</td>
+              <td role="cell" data-label="What it catches">Shell wrappers (<code>bash -c</code>) and shell metacharacters</td>
+              <td role="cell" data-label="--fix">Manual</td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader"><code>MCP004</code></th>
+              <td role="cell" data-label="Severity"><span class="sev sev-warning">Warning</span></td>
+              <td role="cell" data-label="Category">Reliability</td>
+              <td role="cell" data-label="What it catches">Missing <code>timeout</code> or <code>requestTimeout</code> on MCP servers</td>
+              <td role="cell" data-label="--fix">Inserts <code>30000</code> ms</td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader"><code>MCP005</code></th>
+              <td role="cell" data-label="Severity"><span class="sev sev-error">Error</span></td>
+              <td role="cell" data-label="Category">Reliability</td>
+              <td role="cell" data-label="What it catches">Duplicate server names silently overwritten by loaders</td>
+              <td role="cell" data-label="--fix">Renames duplicate</td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader"><code>MCP006</code></th>
+              <td role="cell" data-label="Severity"><span class="sev sev-error">Error</span></td>
+              <td role="cell" data-label="Category">Syntax</td>
+              <td role="cell" data-label="What it catches">Invalid JSON or YAML, trailing commas, or malformed containers</td>
+              <td role="cell" data-label="--fix">Strips trailing commas</td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader"><code>MCP007</code></th>
+              <td role="cell" data-label="Severity"><span class="sev sev-warning">Warning</span></td>
+              <td role="cell" data-label="Category">Reliability</td>
+              <td role="cell" data-label="What it catches">Broken env refs (<code>${}</code>, unclosed <code>${env:X</code>, bare <code>$VAR</code>)</td>
+              <td role="cell" data-label="--fix">Normalizes to <code>${env:VAR}</code></td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader"><code>MCP008</code></th>
+              <td role="cell" data-label="Severity"><span class="sev sev-error">Error</span></td>
+              <td role="cell" data-label="Category">Security</td>
+              <td role="cell" data-label="What it catches">Plaintext <code>http://</code> remote MCP URLs outside localhost</td>
+              <td role="cell" data-label="--fix">Upgrades to <code>https://</code></td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader"><code>MCP009</code></th>
+              <td role="cell" data-label="Severity"><span class="sev sev-error">Error</span></td>
+              <td role="cell" data-label="Category">Security</td>
+              <td role="cell" data-label="What it catches">Credentials or API tokens embedded in URL query params</td>
+              <td role="cell" data-label="--fix">Strips URL secrets</td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader"><code>MCP010</code></th>
+              <td role="cell" data-label="Severity"><span class="sev sev-warning">Warning</span></td>
+              <td role="cell" data-label="Category">Security</td>
+              <td role="cell" data-label="What it catches">Overly broad filesystem roots (<code>/</code>, <code>C:\</code>, <code>~</code>, <code>../..</code>)</td>
+              <td role="cell" data-label="--fix">Restricts to <code>${workspaceFolder}</code></td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader"><code>MCP011</code></th>
+              <td role="cell" data-label="Severity"><span class="sev sev-warning">Warning</span></td>
+              <td role="cell" data-label="Category">Reliability</td>
+              <td role="cell" data-label="What it catches">Hardcoded personal machine paths that break teammates and CI</td>
+              <td role="cell" data-label="--fix">Replaces with <code>${workspaceFolder}</code></td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader"><code>MCP012</code></th>
+              <td role="cell" data-label="Severity"><span class="sev sev-error">Error</span></td>
+              <td role="cell" data-label="Category">Reliability</td>
+              <td role="cell" data-label="What it catches">Missing transport, or ambiguous dual stdio and HTTP transport</td>
+              <td role="cell" data-label="--fix">Manual</td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader"><code>MCP013</code></th>
+              <td role="cell" data-label="Severity"><span class="sev sev-warning">Warning</span></td>
+              <td role="cell" data-label="Category">Compatibility</td>
+              <td role="cell" data-label="What it catches">Wrong top-level key (<code>mcpServers</code> in VS Code instead of <code>servers</code>)</td>
+              <td role="cell" data-label="--fix">Renames container key</td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader"><code>MCP014</code></th>
+              <td role="cell" data-label="Severity"><span class="sev sev-error">Error</span></td>
+              <td role="cell" data-label="Category">Security</td>
+              <td role="cell" data-label="What it catches">Disabled TLS verification (<code>NODE_TLS_REJECT_UNAUTHORIZED=0</code>)</td>
+              <td role="cell" data-label="--fix">Restores TLS</td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader"><code>MCP015</code></th>
+              <td role="cell" data-label="Severity"><span class="sev sev-error">Error</span></td>
+              <td role="cell" data-label="Category">Agent Safety</td>
+              <td role="cell" data-label="What it catches">Dangerous auto-approve, sandbox bypass, or <code>curl | bash</code> in rules</td>
+              <td role="cell" data-label="--fix">Replaces with guardrail</td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader"><code>MCP016</code></th>
+              <td role="cell" data-label="Severity"><span class="sev sev-warning">Warning</span></td>
+              <td role="cell" data-label="Category">Agent Safety</td>
+              <td role="cell" data-label="What it catches">Invisible Unicode Trojan Source characters and prompt-injection markers</td>
+              <td role="cell" data-label="--fix">Strips hidden Unicode</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
     <section id="action">
-      <h2>GitHub Action + SARIF 2.1.0 Code Scanning</h2>
-      <p class="section-lead">Drop into <code>.github/workflows/mcp-guard.yml</code> — zero npm install, finishes in under 1 second.</p>
-      <div class="code-block"><pre>name: MCP Config Security Audit
+      <h2>GitHub Action</h2>
+      <p class="section-note">
+        Add <code>.github/workflows/mcp-guard.yml</code>. The action needs no install step, annotates the pull request diff, and uploads SARIF 2.1.0 to Code Scanning.
+      </p>
+      <div class="code-panel">
+        <div class="code-panel-head">
+          <span>.github/workflows/mcp-guard.yml</span>
+          <button type="button" class="btn btn-copy" data-copy="#action-yaml">Copy workflow</button>
+        </div>
+        <pre><code id="action-yaml">name: MCP Config Security Audit
 on: [push, pull_request]
 permissions:
   contents: read
@@ -357,158 +417,405 @@ jobs:
       - if: always() &amp;&amp; hashFiles('mcp-config-guard.sarif') != ''
         uses: github/codeql-action/upload-sarif@v3
         with:
-          sarif_file: mcp-config-guard.sarif</pre></div>
+          sarif_file: mcp-config-guard.sarif</code></pre>
+      </div>
     </section>
 
-    <section id="rules">
-      <h2>16 Built-in Security &amp; Reliability Rules (MCP001–MCP016)</h2>
+    <section id="builder">
+      <h2>Generate a config</h2>
+      <p class="section-note">
+        Choose a client, an authentication mode, and the servers you want. The command writes the config file for that client; Claude Code gets a <code>claude mcp add</code> line instead. Generated configs pass all 16 rules.
+      </p>
+
+      <div class="builder" id="builder-form">
+        <fieldset>
+          <legend>Client</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="client" value="cursor" checked /> Cursor</label>
+            <label class="choice"><input type="radio" name="client" value="vscode" /> VS Code</label>
+            <label class="choice"><input type="radio" name="client" value="claude" /> Claude Desktop</label>
+            <label class="choice"><input type="radio" name="client" value="claude-code" /> Claude Code</label>
+            <label class="choice"><input type="radio" name="client" value="windsurf" /> Windsurf</label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Authentication</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="auth" value="oauth" checked /> OAuth 2.1</label>
+            <label class="choice"><input type="radio" name="auth" value="bearer" /> Bearer token</label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Servers</legend>
+          <div class="checks" id="server-checks">
+            <label class="choice"><input type="checkbox" value="ats-career-jobs-mcp" checked /> ATS Jobs Scraper (Greenhouse/Lever/Ashby)</label>
+            <label class="choice"><input type="checkbox" value="domain-contact-tech-enricher" checked /> Domain Contact &amp; Email Hygiene Scraper</label>
+            <label class="choice"><input type="checkbox" value="shopify-store-intel" checked /> Shopify Store Scraper &amp; App Detector</label>
+            <label class="choice"><input type="checkbox" value="seo-llms-auditor" checked /> llms.txt &amp; AI Crawler SEO/GEO Checker</label>
+            <label class="choice"><input type="checkbox" value="mobile-app-store-intel" checked /> App Store &amp; Google Play Scraper</label>
+          </div>
+          <div class="checks checks--more">
+            <label class="choice choice--wide"><input type="checkbox" id="wave2-toggle" checked /> Include 5 more servers</label>
+          </div>
+          <div class="checks" id="wave2-checks">
+            <label class="choice"><input type="checkbox" value="news-rss-article-mcp" data-wave="2" checked /> Google News, RSS &amp; Markdown Scraper</label>
+            <label class="choice"><input type="checkbox" value="prediction-markets-mcp" data-wave="2" checked /> Polymarket &amp; Kalshi Odds &amp; Orderbooks</label>
+            <label class="choice"><input type="checkbox" value="sec-edgar-filings-mcp" data-wave="2" checked /> SEC EDGAR 10-K/XBRL/Form 4 Scraper</label>
+            <label class="choice"><input type="checkbox" value="substack-podcast-intel" data-wave="2" checked /> Substack &amp; Apple Podcasts Scraper</label>
+            <label class="choice"><input type="checkbox" value="extension-plugin-intel" data-wave="2" checked /> Chrome/VS Code/WP Extension Scraper</label>
+          </div>
+        </fieldset>
+
+        <div class="output">
+          <div class="output-block">
+            <div class="output-head">
+              <h3 id="cli-label">Command</h3>
+              <button type="button" class="btn btn-copy" data-copy="#cli-cmd">Copy command</button>
+            </div>
+            <pre><code id="cli-cmd">npx -y github:CraftCamp1/mcp-config-guard generate --target cursor --servers all-10</code></pre>
+          </div>
+          <div class="output-block">
+            <div class="output-head">
+              <h3>Config preview</h3>
+              <button type="button" class="btn btn-copy" data-copy="#config-output">Copy config</button>
+            </div>
+            <pre><code id="config-output">{
+  "mcpServers": {
+    "craftcamp-apify-mcp": {
+      "type": "http",
+      "url": "https://mcp.apify.com/?tools=salmon_chaparral/ats-career-jobs-mcp,salmon_chaparral/domain-contact-tech-enricher,salmon_chaparral/shopify-store-intel,salmon_chaparral/seo-llms-auditor,salmon_chaparral/mobile-app-store-intel,salmon_chaparral/news-rss-article-mcp,salmon_chaparral/prediction-markets-mcp,salmon_chaparral/sec-edgar-filings-mcp,salmon_chaparral/substack-podcast-intel,salmon_chaparral/extension-plugin-intel",
+      "timeout": 30000
+    }
+  }
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="servers">
+      <h2>Hosted Apify MCP servers</h2>
+      <p class="section-note">
+        Ten optional presets the generator can wire into a config. Each is a Streamable HTTP endpoint with OAuth 2.1, a $0 actor start fee, and 256 MB of memory; you pay per result, failed runs are not charged, and Apify includes $5 of monthly credit. Rates below are the ones <code>mcp-config-guard servers</code> prints.
+      </p>
       <div class="table-wrap">
-        <table>
+        <table class="stack" role="table">
+          <caption class="visually-hidden">The 10 hosted Apify MCP server presets</caption>
           <thead>
-            <tr><th>Rule</th><th>Severity</th><th>Category</th><th>What It Catches</th><th>--fix</th></tr>
+            <tr role="row">
+              <th scope="col" role="columnheader">Server</th>
+              <th scope="col" role="columnheader">What it does</th>
+              <th scope="col" role="columnheader">Free plan</th>
+              <th scope="col" role="columnheader">GOLD+</th>
+              <th scope="col" role="columnheader">Links</th>
+            </tr>
           </thead>
           <tbody>
-            <tr><td><code>MCP001</code></td><td class="badge-err">Error</td><td>Security</td><td>Hardcoded API keys, PATs &amp; Bearer tokens in configs or agent rules</td><td>Replaces with <code>${env:VAR}</code></td></tr>
-            <tr><td><code>MCP002</code></td><td class="badge-warn">Warning</td><td>Supply Chain</td><td>Unpinned <code>npx -y</code>, <code>bunx</code>, <code>pnpx</code>, or <code>uvx</code> packages</td><td>Pins version</td></tr>
-            <tr><td><code>MCP003</code></td><td class="badge-err">Error</td><td>Security</td><td>Shell wrappers (<code>bash -c</code>) and shell metacharacters</td><td>Manual</td></tr>
-            <tr><td><code>MCP004</code></td><td class="badge-warn">Warning</td><td>Reliability</td><td>Missing <code>timeout</code> / <code>requestTimeout</code> on MCP servers</td><td>Inserts <code>30000</code> ms</td></tr>
-            <tr><td><code>MCP005</code></td><td class="badge-err">Error</td><td>Reliability</td><td>Duplicate server names silently overwritten by loaders</td><td>Renames duplicate</td></tr>
-            <tr><td><code>MCP006</code></td><td class="badge-err">Error</td><td>Syntax</td><td>Invalid JSON/YAML, trailing commas, or malformed containers</td><td>Strips trailing commas</td></tr>
-            <tr><td><code>MCP007</code></td><td class="badge-warn">Warning</td><td>Reliability</td><td>Broken env refs (<code>${}</code>, unclosed <code>${env:X</code>, bare <code>$VAR</code>)</td><td>Normalizes to <code>${env:VAR}</code></td></tr>
-            <tr><td><code>MCP008</code></td><td class="badge-err">Error</td><td>Security</td><td>Plaintext <code>http://</code> remote MCP URLs outside localhost</td><td>Upgrades to <code>https://</code></td></tr>
-            <tr><td><code>MCP009</code></td><td class="badge-err">Error</td><td>Security</td><td>Credentials or API tokens embedded in URL query params</td><td>Strips URL secrets</td></tr>
-            <tr><td><code>MCP010</code></td><td class="badge-warn">Warning</td><td>Security</td><td>Overly broad filesystem roots (<code>/</code>, <code>C:\</code>, <code>~</code>, <code>../..</code>)</td><td>Restricts to <code>${workspaceFolder}</code></td></tr>
-            <tr><td><code>MCP011</code></td><td class="badge-warn">Warning</td><td>Reliability</td><td>Hardcoded personal machine paths that break teammates &amp; CI</td><td>Replaces with <code>${workspaceFolder}</code></td></tr>
-            <tr><td><code>MCP012</code></td><td class="badge-err">Error</td><td>Reliability</td><td>Missing transport or ambiguous dual stdio + HTTP transport</td><td>Manual</td></tr>
-            <tr><td><code>MCP013</code></td><td class="badge-warn">Warning</td><td>Compatibility</td><td>Wrong top-level key (<code>mcpServers</code> in VS Code vs <code>servers</code>)</td><td>Renames container key</td></tr>
-            <tr><td><code>MCP014</code></td><td class="badge-err">Error</td><td>Security</td><td>Disabled TLS verification (<code>NODE_TLS_REJECT_UNAUTHORIZED=0</code>)</td><td>Restores TLS</td></tr>
-            <tr><td><code>MCP015</code></td><td class="badge-err">Error</td><td>Agent Safety</td><td>Dangerous auto-approve, sandbox bypass, or <code>curl | bash</code> in rules</td><td>Replaces with guardrail</td></tr>
-            <tr><td><code>MCP016</code></td><td class="badge-warn">Warning</td><td>Agent Safety</td><td>Invisible Unicode Trojan Source chars &amp; prompt-injection markers</td><td>Strips hidden Unicode</td></tr>
+            <tr role="row">
+              <th scope="row" role="rowheader">ATS Jobs Scraper &amp; API — Greenhouse, Lever, Ashby &amp; Workable</th>
+              <td role="cell" data-label="What it does">Scrape live open jobs from Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee, Teamtailor and JSON-LD, auto-detecting the ATS with no API key.</td>
+              <td role="cell" data-label="Free plan">$0.0015/job</td>
+              <td role="cell" data-label="GOLD+">$0.0008/job</td>
+              <td role="cell" data-label="Links">
+                <span class="links">
+                  <a href="https://console.apify.com/actors/aD85ep1wmsQuhOzfv/input" target="_blank" rel="noopener">Console</a>
+                  <a href="https://apify.com/salmon_chaparral/ats-career-jobs-mcp">Store</a>
+                  <a href="https://craftcamp1.github.io/apify-mcp-servers/servers/ats-career-jobs-mcp.html">Docs</a>
+                  <a href="https://glama.ai/mcp/connectors/io.github.CraftCamp1/ats-career-jobs-mcp">Glama</a>
+                </span>
+              </td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader">Domain &amp; Company Enricher: Emails, Phones, DNS &amp; Tech</th>
+              <td role="cell" data-label="What it does">Bulk domain and lead enrichment: B2B emails, phones, social links, DNS MX/SPF/DMARC hygiene and 70+ tech stack signals, with no API key.</td>
+              <td role="cell" data-label="Free plan">$0.0025/domain</td>
+              <td role="cell" data-label="GOLD+">$0.0012/domain</td>
+              <td role="cell" data-label="Links">
+                <span class="links">
+                  <a href="https://console.apify.com/actors/ueoAuiJgX2e8HRrfR/input" target="_blank" rel="noopener">Console</a>
+                  <a href="https://apify.com/salmon_chaparral/domain-contact-tech-enricher">Store</a>
+                  <a href="https://craftcamp1.github.io/apify-mcp-servers/servers/domain-contact-tech-enricher.html">Docs</a>
+                  <a href="https://glama.ai/mcp/connectors/io.github.CraftCamp1/domain-contact-tech-enricher">Glama</a>
+                </span>
+              </td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader">Shopify Store Leads Scraper: Products, Apps, Emails &amp; API</th>
+              <td role="cell" data-label="What it does">Scrape any Shopify store for B2B leads, catalogs, variant prices, inventory, store emails and 130+ installed apps and pixels, with no API key.</td>
+              <td role="cell" data-label="Free plan">$0.003/store</td>
+              <td role="cell" data-label="GOLD+">$0.0015/store</td>
+              <td role="cell" data-label="Links">
+                <span class="links">
+                  <a href="https://console.apify.com/actors/BQjxwAVGyzqRGfzzz/input" target="_blank" rel="noopener">Console</a>
+                  <a href="https://apify.com/salmon_chaparral/shopify-store-intel">Store</a>
+                  <a href="https://craftcamp1.github.io/apify-mcp-servers/servers/shopify-store-intel.html">Docs</a>
+                  <a href="https://glama.ai/mcp/connectors/io.github.CraftCamp1/shopify-store-intel">Glama</a>
+                </span>
+              </td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader">llms.txt &amp; AI Crawler Checker: GPTBot, ClaudeBot, Readiness</th>
+              <td role="cell" data-label="What it does">Check GPTBot, ClaudeBot, PerplexityBot and OAI-SearchBot access, and bulk-audit llms.txt, robots.txt, XML sitemaps, canonicals and JSON-LD.</td>
+              <td role="cell" data-label="Free plan">$0.004/page</td>
+              <td role="cell" data-label="GOLD+">$0.0018/page</td>
+              <td role="cell" data-label="Links">
+                <span class="links">
+                  <a href="https://console.apify.com/actors/W564ZQxxanExzD14D/input" target="_blank" rel="noopener">Console</a>
+                  <a href="https://apify.com/salmon_chaparral/seo-llms-auditor">Store</a>
+                  <a href="https://craftcamp1.github.io/apify-mcp-servers/servers/seo-llms-auditor.html">Docs</a>
+                  <a href="https://glama.ai/mcp/connectors/io.github.CraftCamp1/seo-llms-auditor">Glama</a>
+                </span>
+              </td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader">App Store &amp; Google Play Scraper: Reviews, Charts, iOS &amp; ASO</th>
+              <td role="cell" data-label="What it does">Scrape Apple App Store and Google Play apps, ASO keyword rankings, top free, paid and grossing charts, metadata, ratings and user reviews.</td>
+              <td role="cell" data-label="Free plan">$0.0015/app</td>
+              <td role="cell" data-label="GOLD+">$0.0006/app</td>
+              <td role="cell" data-label="Links">
+                <span class="links">
+                  <a href="https://console.apify.com/actors/Btx9uMGL3PJlYNTKj/input" target="_blank" rel="noopener">Console</a>
+                  <a href="https://apify.com/salmon_chaparral/mobile-app-store-intel">Store</a>
+                  <a href="https://craftcamp1.github.io/apify-mcp-servers/servers/mobile-app-store-intel.html">Docs</a>
+                  <a href="https://glama.ai/mcp/connectors/io.github.CraftCamp1/mobile-app-store-intel">Glama</a>
+                </span>
+              </td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader">Google News &amp; RSS News Scraper: Feeds &amp; Articles to Markdown</th>
+              <td role="cell" data-label="What it does">Scrape Google News by keyword, aggregate RSS, Atom and JSON feeds, search Hacker News and extract clean full-text Markdown article bodies.</td>
+              <td role="cell" data-label="Free plan">$0.0005/item</td>
+              <td role="cell" data-label="GOLD+">$0.0002/item</td>
+              <td role="cell" data-label="Links">
+                <span class="links">
+                  <a href="https://console.apify.com/actors/oBbjL4OeFidiDIYZQ/input" target="_blank" rel="noopener">Console</a>
+                  <a href="https://apify.com/salmon_chaparral/news-rss-article-mcp">Store</a>
+                  <a href="https://craftcamp1.github.io/apify-mcp-servers/servers/news-rss-article-mcp.html">Docs</a>
+                  <a href="https://glama.ai/mcp/connectors/io.github.CraftCamp1/news-rss-article-mcp">Glama</a>
+                </span>
+              </td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader">Polymarket &amp; Kalshi Scraper: Prediction Markets Odds &amp; API</th>
+              <td role="cell" data-label="What it does">Live prediction market odds from Polymarket, Kalshi, Manifold and Metaculus: YES/NO prices, implied probability, L2 orderbooks and arbitrage spreads.</td>
+              <td role="cell" data-label="Free plan">$0.001/market</td>
+              <td role="cell" data-label="GOLD+">$0.0004/market</td>
+              <td role="cell" data-label="Links">
+                <span class="links">
+                  <a href="https://console.apify.com/actors/SrOg1wbukRC3KGGaz/input" target="_blank" rel="noopener">Console</a>
+                  <a href="https://apify.com/salmon_chaparral/prediction-markets-mcp">Store</a>
+                  <a href="https://craftcamp1.github.io/apify-mcp-servers/servers/prediction-markets-mcp.html">Docs</a>
+                  <a href="https://glama.ai/mcp/connectors/io.github.CraftCamp1/prediction-markets-mcp">Glama</a>
+                </span>
+              </td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader">SEC EDGAR Filings Scraper: 10-K, 8-K, XBRL, Form 4 &amp; Form D</th>
+              <td role="cell" data-label="What it does">Scrape official SEC EDGAR 10-K, 10-Q and 8-K filings, normalized XBRL financials, Form 4 insider trades and Form D funding leads.</td>
+              <td role="cell" data-label="Free plan">$0.002/filing</td>
+              <td role="cell" data-label="GOLD+">$0.0008/filing</td>
+              <td role="cell" data-label="Links">
+                <span class="links">
+                  <a href="https://console.apify.com/actors/MUnpYGUk252SXAgrV/input" target="_blank" rel="noopener">Console</a>
+                  <a href="https://apify.com/salmon_chaparral/sec-edgar-filings-mcp">Store</a>
+                  <a href="https://craftcamp1.github.io/apify-mcp-servers/servers/sec-edgar-filings-mcp.html">Docs</a>
+                  <a href="https://glama.ai/mcp/connectors/io.github.CraftCamp1/sec-edgar-filings-mcp">Glama</a>
+                </span>
+              </td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader">Substack Scraper &amp; Podcast Scraper: Posts, RSS &amp; Host Emails</th>
+              <td role="cell" data-label="What it does">Scrape Substack newsletters and full Markdown posts, plus Apple Podcasts top charts, listener reviews, RSS episodes and verified host contact emails.</td>
+              <td role="cell" data-label="Free plan">$0.0025/creator</td>
+              <td role="cell" data-label="GOLD+">$0.001/creator</td>
+              <td role="cell" data-label="Links">
+                <span class="links">
+                  <a href="https://console.apify.com/actors/RbxjFNTfSaP4g1bPA/input" target="_blank" rel="noopener">Console</a>
+                  <a href="https://apify.com/salmon_chaparral/substack-podcast-intel">Store</a>
+                  <a href="https://craftcamp1.github.io/apify-mcp-servers/servers/substack-podcast-intel.html">Docs</a>
+                  <a href="https://glama.ai/mcp/connectors/io.github.CraftCamp1/substack-podcast-intel">Glama</a>
+                </span>
+              </td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader">Chrome Web Store Scraper: Extensions, Firefox, VS Code &amp; WP</th>
+              <td role="cell" data-label="What it does">Scrape Chrome Web Store extensions, Firefox Add-ons, VS Code Marketplace and WordPress.org plugins: user counts, ratings, versions and reviews.</td>
+              <td role="cell" data-label="Free plan">$0.0015/listing</td>
+              <td role="cell" data-label="GOLD+">$0.0006/listing</td>
+              <td role="cell" data-label="Links">
+                <span class="links">
+                  <a href="https://console.apify.com/actors/lqy7ad8dPDMPsAHWm/input" target="_blank" rel="noopener">Console</a>
+                  <a href="https://apify.com/salmon_chaparral/extension-plugin-intel">Store</a>
+                  <a href="https://craftcamp1.github.io/apify-mcp-servers/servers/extension-plugin-intel.html">Docs</a>
+                  <a href="https://glama.ai/mcp/connectors/io.github.CraftCamp1/extension-plugin-intel">Glama</a>
+                </span>
+              </td>
+            </tr>
           </tbody>
         </table>
       </div>
     </section>
 
     <section id="faq">
-      <h2>Frequently Asked Questions</h2>
-      <div class="faq-list">
-        <div class="faq-item">
+      <h2>Questions</h2>
+      <div class="qa">
+        <div>
           <h3>Which MCP config and AI agent rule files does MCP Config Guard lint?</h3>
           <p>It audits <code>mcp.json</code>, <code>.cursor/mcp.json</code>, <code>.vscode/mcp.json</code>, <code>claude_desktop_config.json</code>, <code>mcp_config.json</code>, <code>mcp.yaml</code>/<code>mcp.yml</code>, <code>AGENTS.md</code>, <code>.cursorrules</code>, and <code>.cursor/rules/*.mdc</code> against all 16 built-in rules.</p>
         </div>
-        <div class="faq-item">
+        <div>
           <h3>Does MCP Config Guard require any npm dependencies or external API calls?</h3>
           <p>No. It runs 100% locally on Node.js 18+ with zero external runtime dependencies, making it safe for CI/CD pipelines and GitHub Code Scanning SARIF 2.1.0 uploads.</p>
         </div>
-        <div class="faq-item">
+        <div>
           <h3>How do I generate a 0-warning MCP config wired to hosted Apify MCP servers?</h3>
-          <p>Run <code>npx -y github:CraftCamp1/mcp-config-guard init --target cursor --servers all-10</code> or use the interactive builder above. Generated configs pass all 16 rules out of the box using Streamable HTTP and OAuth 2.1.</p>
+          <p>Run <code>npx -y github:CraftCamp1/mcp-config-guard init --target cursor --servers all-10</code> or use the builder above. Generated configs pass all 16 rules out of the box using Streamable HTTP and OAuth 2.1.</p>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="wrap">
-    <div>Built by <a href="https://github.com/CraftCamp1">CraftCamp1</a> · MIT Licensed</div>
-    <div class="footer-links">
-      <a href="https://github.com/CraftCamp1/mcp-config-guard">GitHub Repo</a>
-      <a href="https://github.com/CraftCamp1/mcp-config-guard/releases/tag/v1.0.0">VSIX Release</a>
-      <a href="https://craftcamp1.github.io/apify-mcp-servers/">Apify MCP Directory Hub</a>
-      <a href="https://craftcamp1.github.io/apify-mcp-servers/llms-full.txt">MCP Hub llms-full.txt</a>
+    <p>Built by <a href="https://github.com/CraftCamp1">CraftCamp1</a>. MIT licensed.</p>
+    <nav aria-label="Footer">
+      <a href="https://github.com/CraftCamp1/mcp-config-guard">GitHub repository</a>
+      <a href="https://github.com/CraftCamp1/mcp-config-guard/releases/tag/v1.0.0">VSIX release</a>
+      <a href="https://craftcamp1.github.io/apify-mcp-servers/">Apify MCP directory</a>
+      <a href="https://craftcamp1.github.io/apify-mcp-servers/llms-full.txt">MCP hub llms-full.txt</a>
       <a href="./llms.txt">llms.txt</a>
       <a href="./sitemap.xml">sitemap.xml</a>
-    </div>
+    </nav>
   </footer>
+
+  <p class="visually-hidden" id="copy-status" role="status" aria-live="polite"></p>
 
   <script>
     (function () {
-      let client = "cursor";
-      let authMode = "oauth";
-      const clientPills = document.querySelectorAll(".pill[data-client]");
-      const authPills = document.querySelectorAll(".pill[data-auth]");
-      const checks = document.querySelectorAll("#server-checks input[type=checkbox]");
-      const wave2Toggle = document.getElementById("wave2-toggle");
-      const wave2Wrap = document.getElementById("wave2-checks");
-      const wave2Checks = document.querySelectorAll("#wave2-checks input[type=checkbox]");
-      const out = document.getElementById("config-output");
-      const cmd = document.getElementById("cli-cmd");
-      const copyBtn = document.getElementById("copy-json-btn");
-      const copyCliBtn = document.getElementById("copy-cli-btn");
+      var builder = document.getElementById("builder-form");
+      var out = document.getElementById("config-output");
+      var cmd = document.getElementById("cli-cmd");
+      var wave2Toggle = document.getElementById("wave2-toggle");
+      var wave2Wrap = document.getElementById("wave2-checks");
+      var status = document.getElementById("copy-status");
+
+      function checkedValue(name) {
+        var el = builder.querySelector('input[name="' + name + '"]:checked');
+        return el ? el.value : "";
+      }
+
+      function checkedSlugs(selector) {
+        return Array.prototype.slice
+          .call(builder.querySelectorAll(selector))
+          .filter(function (c) {
+            return c.checked;
+          })
+          .map(function (c) {
+            return c.value;
+          });
+      }
 
       function render() {
-        const showW2 = Boolean(wave2Toggle && wave2Toggle.checked);
+        var client = checkedValue("client") || "cursor";
+        var authMode = checkedValue("auth") || "oauth";
+        var showW2 = Boolean(wave2Toggle && wave2Toggle.checked);
         if (wave2Wrap) wave2Wrap.hidden = !showW2;
-        const w1 = Array.from(checks).filter((c) => c.checked).map((c) => c.value);
-        const w2 = showW2 ? Array.from(wave2Checks).filter((c) => c.checked).map((c) => c.value) : [];
-        const selected = w1.concat(w2);
-        const slugs = selected.length ? selected : ["ats-career-jobs-mcp"];
-        const tools = slugs.map((s) => "salmon_chaparral/" + s).join(",");
-        const url = "https://mcp.apify.com/?tools=" + tools;
-        const name = slugs.length === 1 ? slugs[0] : "craftcamp-apify-mcp";
-        const serverArg =
-          w2.length === 5 && w1.length === 5
-            ? "all-10"
-            : w2.length === 0 && w1.length === 5
-              ? "all-5"
-              : slugs.join(",");
+
+        var w1 = checkedSlugs("#server-checks input[type=checkbox]");
+        var w2 = showW2 ? checkedSlugs("#wave2-checks input[type=checkbox]") : [];
+        var slugs = w1.concat(w2);
+        if (!slugs.length) slugs = ["ats-career-jobs-mcp"];
+
+        var tools = slugs
+          .map(function (s) {
+            return "salmon_chaparral/" + s;
+          })
+          .join(",");
+        var url = "https://mcp.apify.com/?tools=" + tools;
+        var name = slugs.length === 1 ? slugs[0] : "craftcamp-apify-mcp";
+        var serverArg =
+          w2.length === 5 && w1.length === 5 ? "all-10" : w2.length === 0 && w1.length === 5 ? "all-5" : slugs.join(",");
+
         cmd.textContent =
           client === "claude-code"
             ? 'claude mcp add --transport http ' + name + ' "' + url + '"'
-            : "npx -y github:CraftCamp1/mcp-config-guard generate --target " + client + " --servers " + serverArg;
+            : "npx -y github:CraftCamp1/mcp-config-guard generate --target " +
+              client +
+              " --servers " +
+              serverArg;
 
         if (client === "claude-code") {
-          const authFlag = authMode === "bearer" ? ' --header "Authorization: Bearer $APIFY_TOKEN"' : "";
+          var authFlag = authMode === "bearer" ? ' --header "Authorization: Bearer $APIFY_TOKEN"' : "";
           out.textContent = 'claude mcp add --transport http ' + name + authFlag + ' "' + url + '"';
           return;
         }
 
-        const headers =
+        var headers =
           authMode === "bearer"
             ? { Authorization: client === "vscode" ? "Bearer ${input:apify_token}" : "Bearer ${env:APIFY_TOKEN}" }
             : undefined;
 
-        const entry =
+        var entry =
           client === "windsurf"
-            ? Object.assign({ serverUrl: url, timeout: 30000 }, headers ? { headers } : {})
-            : Object.assign({ type: "http", url: url, timeout: 30000 }, headers ? { headers } : {});
+            ? Object.assign({ serverUrl: url, timeout: 30000 }, headers ? { headers: headers } : {})
+            : Object.assign({ type: "http", url: url, timeout: 30000 }, headers ? { headers: headers } : {});
 
-        const cfg = client === "vscode" ? { servers: { [name]: entry } } : { mcpServers: { [name]: entry } };
+        var cfg = client === "vscode" ? { servers: {} } : { mcpServers: {} };
+        if (client === "vscode") cfg.servers[name] = entry;
+        else cfg.mcpServers[name] = entry;
         out.textContent = JSON.stringify(cfg, null, 2);
       }
 
-      clientPills.forEach((p) => {
-        p.addEventListener("click", () => {
-          clientPills.forEach((x) => x.classList.remove("active"));
-          p.classList.add("active");
-          client = p.getAttribute("data-client");
-          render();
-        });
-      });
-      authPills.forEach((p) => {
-        p.addEventListener("click", () => {
-          authPills.forEach((x) => x.classList.remove("active"));
-          p.classList.add("active");
-          authMode = p.getAttribute("data-auth");
-          render();
-        });
-      });
-      checks.forEach((c) => c.addEventListener("change", render));
-      wave2Checks.forEach((c) => c.addEventListener("change", render));
-      if (wave2Toggle) wave2Toggle.addEventListener("change", render);
-      copyBtn.addEventListener("click", () => {
-        if (navigator.clipboard) {
-          navigator.clipboard.writeText(out.textContent);
-          copyBtn.textContent = "Copied!";
-          setTimeout(() => { copyBtn.textContent = "Copy Preset"; }, 1400);
+      builder.addEventListener("change", render);
+
+      function announce() {
+        if (status) status.textContent = "Copied to clipboard";
+      }
+
+      function fallbackCopy(text, onDone) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-1000px";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          if (document.execCommand("copy") && onDone) onDone();
+        } catch (err) {
+          /* clipboard unavailable: leave the text for manual selection */
         }
-      });
-      copyCliBtn.addEventListener("click", () => {
-        if (navigator.clipboard) {
-          navigator.clipboard.writeText(cmd.textContent);
-          copyCliBtn.textContent = "Copied!";
-          setTimeout(() => { copyCliBtn.textContent = "Copy CLI"; }, 1400);
+        document.body.removeChild(ta);
+      }
+
+      function copy(text, button) {
+        var label = button.getAttribute("data-label") || button.textContent;
+        button.setAttribute("data-label", label);
+        function done() {
+          button.textContent = "Copied";
+          announce();
+          window.setTimeout(function () {
+            button.textContent = label;
+          }, 1400);
         }
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(done, function () {
+            fallbackCopy(text, done);
+          });
+        } else {
+          fallbackCopy(text, done);
+        }
+      }
+
+      document.addEventListener("click", function (event) {
+        var button = event.target.closest ? event.target.closest("[data-copy]") : null;
+        if (!button) return;
+        var target = document.querySelector(button.getAttribute("data-copy"));
+        if (!target) return;
+        copy(target.textContent, button);
       });
+
       render();
     })();
   </script>
