@@ -130,6 +130,27 @@ describe('CLI end-to-end execution (node dist/cli.js)', () => {
     }
   });
 
+  it('rejects missing option values without consuming the next flag or writing files', () => {
+    const tmp = makeTempDir('mcp-guard-missing-value-');
+    try {
+      const scanFlags = ['--format', '--fail-on', '-o', '--output', '--sarif-out', '--disable', '--timeout-ms'];
+      const initFlags = ['--target', '--transport', '--servers', '-o', '--output', '--timeout-ms'];
+      for (const [command, flags] of [['scan', scanFlags], ['init', initFlags]] as const) {
+        for (const flag of flags) {
+          for (const trailingArgs of [[], [command === 'scan' ? '--fix' : '--stdout']]) {
+            const res = runCliProcess([command, flag, ...trailingArgs], tmp);
+            assert.equal(res.status, 2, `${command} ${flag} ${trailingArgs.join(' ')}: ${res.stdout}`);
+            assert.ok(res.stderr.includes(`Missing value for ${flag}`), res.stderr);
+            assert.equal(res.stdout, '');
+            assert.deepEqual(fs.readdirSync(tmp), [], 'Invalid arguments must not write output or config files');
+          }
+        }
+      }
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
   it('produces strictly valid SARIF 2.1.0 output with 1-based regions, matching ruleIndex, and POSIX URIs', () => {
     const tmp = makeTempDir('mcp-guard-sarif-');
     try {

@@ -120,10 +120,11 @@ function formatServersTable(includeStaged) {
     return lines.join('\n') + '\n';
 }
 function requireValue(argv, idx, flag) {
-    if (idx + 1 >= argv.length) {
+    const value = argv[idx + 1];
+    if (!value || value.startsWith('-')) {
         throw new Error(`Missing value for ${flag}`);
     }
-    return argv[idx + 1];
+    return value;
 }
 function runCli(argv, io = {
     stdout: (s) => process.stdout.write(s),

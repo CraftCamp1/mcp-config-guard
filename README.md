@@ -3,7 +3,6 @@
 [![CI](https://github.com/CraftCamp1/mcp-config-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/CraftCamp1/mcp-config-guard/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/CraftCamp1/mcp-config-guard)](https://github.com/CraftCamp1/mcp-config-guard/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](package.json)
 
 MCP Config Guard checks MCP server configuration files and AI agent rules for common security, supply-chain, and reliability problems. It runs from the command line, in GitHub Actions, or as an editor extension for VS Code and Cursor.
 
@@ -11,9 +10,25 @@ For example, it can flag hardcoded credentials, risky shell commands, unpinned p
 
 [Documentation and config builder](https://craftcamp1.github.io/mcp-config-guard/) · [Releases](https://github.com/CraftCamp1/mcp-config-guard/releases) · [Rule reference](#16-built-in-rules)
 
-## CLI Usage
+## Quick start
 
-Requires Node.js >= 18 (zero external runtime dependencies).
+Requires Node.js 18 or newer; CI tests Node.js 22 and 24. There are no external runtime dependencies and no API key is needed to scan local files.
+
+```bash
+git clone https://github.com/CraftCamp1/mcp-config-guard.git
+cd mcp-config-guard
+npm ci
+npm run build
+node dist/cli.js examples/clean-mcp --fail-on warning
+```
+
+Expected output: `PASS: Scanned 1 file(s), 0 error(s), 0 warning(s).`
+
+Try `node dist/cli.js examples/vulnerable-mcp --format json` to see real findings. That fixture deliberately exits **1**. To scan your project, replace the fixture path with your project directory or MCP configuration file.
+
+Exit codes: **0** = no findings at the selected threshold; **1** = findings at or above `--fail-on`; **2** = invalid arguments or an operational error. `--fail-on none` only disables the findings gate, not operational errors. Paths beginning with `-` must be prefixed with `./` when passed as option values.
+
+## CLI Usage
 
 ```bash
 # Run directly with npx from GitHub (no install)
@@ -221,7 +236,10 @@ npx -y github:CraftCamp1/mcp-config-guard generate --target cursor --servers all
 npm ci
 npm run build
 npm test
+npm run verify:dist
 ```
+
+`npm test` compiles the source and test code, then runs the unit and CLI integration tests without network access. The composite GitHub Action executes the committed `dist/` files, so source changes must include rebuilt output. `npm run verify:dist` checks that output matches the source; CI also exercises the action on both bundled fixtures.
 
 ## License
 
